@@ -10,6 +10,7 @@ import {
 	TESTIMONIALS_SECONDS_PER_CARD,
 } from "@/constants/testimonials";
 import { useMarqueeMovement } from "@/hooks/useMarqueeMovement";
+import { useOutsideTap } from "@/hooks/useOutsideTap";
 import { useUniformCardHeight } from "@/hooks/useUniformCardHeight";
 import type { Testimonial } from "@/types/testimonial";
 import TestimonialCard from "../TestimonialCard";
@@ -43,6 +44,8 @@ export default function TestimonialsMarquee({ testimonials }: TestimonialsMarque
 		setExpandedIds((current) => current.filter((expandedId) => !ids.includes(expandedId)));
 		setCollapsingIds((current) => [...current.filter((collapsingId) => !ids.includes(collapsingId)), ...ids]);
 	}
+
+	useOutsideTap(marqueeRef, expandedIds.length > 0, () => collapse(expandedIds));
 
 	function toggleExpanded(id: string) {
 		if (expandedIds.includes(id)) {
