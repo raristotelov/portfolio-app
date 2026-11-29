@@ -8,6 +8,7 @@ A single-page personal portfolio site built with Next.js.
 - TypeScript (strict)
 - SASS modules
 - PostHog analytics
+- Resend (contact form email)
 - Jest + React Testing Library
 - ESLint + Prettier
 
@@ -21,7 +22,10 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Fill in the PostHog values in `.env.local` to enable analytics; it only runs in production builds.
+Fill in `.env.local`:
+
+- `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` — analytics; only runs in production builds.
+- `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL` — contact form; without them the form returns an error. The from address must be on a domain verified in Resend.
 
 Open [http://localhost:3000](http://localhost:3000).
 
@@ -41,13 +45,16 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ```
 src/
-├── app/          # layout, page, providers
+├── app/          # layout, page, providers, icons, api/contact
 ├── components/
 │   ├── features/ # page sections, Navbar, Footer
 │   └── ui/       # shared primitives
-├── constants/    # site structure
+├── constants/    # site structure, contact, theme
 ├── data/         # section content
-├── styles/       # global tokens and base styles
+├── emails/       # email templates
+├── hooks/        # shared hooks
+├── lib/          # validation, email and theme helpers
+├── styles/       # global tokens, mixins and base styles
 └── types/        # shared types
 ```
 

@@ -2,28 +2,38 @@
 
 **Status:** In Development
 **Route:** `/`
-**Figma:** Home — Light: Desktop `54:66`, Tablet `45:70`, Mobile `45:218`, Mobile Menu Open `45:363`. Dark: Desktop `63:76`, Tablet `66:178`, Mobile `66:419`, Mobile Menu Open `66:482`. Contact form states (Validation Errors / Sending / Success / Failure) — Light: Desktop `77:142` `77:180` `77:210` `77:242`, Tablet `78:438` `78:476` `78:506` `78:536`, Mobile `78:976` `78:1013` `78:1042` `78:1072`; Dark: Desktop `77:278` `77:295` `77:306` `77:318`, Tablet `78:570` `78:587` `78:598` `78:610`, Mobile `78:1105` `78:1121` `78:1131` `78:1142`
+**Figma:** Home — Light: Desktop `54:66`, Tablet `45:70`, Tablet Menu Open `105:1419`, Mobile `45:218`, Mobile Menu Open `45:363`. Dark: Desktop `63:76`, Tablet `66:178`, Tablet Menu Open `105:1537`, Mobile `66:419`, Mobile Menu Open `66:482`. Contact form states (Validation Errors / Sending / Success / Failure) — Light: Desktop `77:142` `77:180` `77:210` `77:242`, Tablet `78:438` `78:476` `78:506` `78:536`, Mobile `78:976` `78:1013` `78:1042` `78:1072`; Dark: Desktop `77:278` `77:295` `77:306` `77:318`, Tablet `78:570` `78:587` `78:598` `78:610`, Mobile `78:1105` `78:1121` `78:1131` `78:1142`. Experience section (#12) — Light: Desktop `98:306`, Tablet `101:646`, Mobile `101:1190`, Mobile Menu Open `101:1247`; Dark: Desktop `100:330`, Tablet `101:703`, Mobile `101:1280`, Mobile Menu Open `101:1313`
 
 Single-page portfolio; navigation scrolls between section anchors.
 
 ## Components
 
-- `Navbar` → `Hero` (`#home`) → `Skills` (`#skills`) → `Contact` (`#contact`) → `Footer`
+- `Navbar` → `Hero` (`#home`) → `Experience` (`#experience`) → `Skills` (`#skills`) → `Contact` (`#contact`) → `Footer`
 - `Projects` (`#projects`) exists but is not rendered (#4).
 
 ## Fields and actions
 
-- **Navbar:** anchor links to each section; "Hire Me" → `#contact`; mobile menu toggle, closes on link tap.
+- **Navbar:** links Home, Projects, Experience, Skills, Contact; "Hire Me" → `#contact`; theme toggle. Below desktop the links and Hire Me move into a menu toggle that closes on link tap.
+- **Experience:** entries from `src/data/experience.ts` — company, dates, role, then either project items (title + description) or bullets. Dates sit under the company on mobile.
+- **Theme:** stored choice in `localStorage` (`theme`) → OS preference → light. Set before paint.
 - **Hero:** "View Projects" → `#projects`; "Download CV" → `/cv.pdf`.
-- **Contact form fields:** Name, Email, Message.
-- **Contact form submit:** no-op until #7.
-- **Footer:** "Back to top" → `#home`.
+- **Contact cards:** Email (`mailto:`), Location.
+- **Contact form fields:** Name (max 100), Email (max 254), Message (max 5000). All required, trimmed.
+- **Contact form submit:** `POST /api/contact` → Resend email to the owner, reply-to set to the visitor → success alert, form cleared.
+- **Footer:** social links; "Back to top" → `#home`.
 
 ## Errors
 
-- None yet — contact form errors defined in #7.
+- **Field errors** — under each field on submit; cleared as the field becomes valid.
+- **Send failure** — error alert above the form ("Something went wrong. Please try again.") on any non-OK response or network error.
+- **API:** `415` non-JSON, `413` body over 16 KB, `400` invalid body or validation errors, `500` missing config or Resend failure.
 
 ## Notes
 
+- Honeypot field `nx_trap` — filled → `200` with no email sent.
+- Submit disabled while sending; label "Sending…".
+- Env: `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`.
+- Notification email "Reply" button opens Gmail compose with subject "Let's talk about your project".
+- Favicon: `src/app/favicon.ico`, `icon.svg` (follows the OS colour scheme), `apple-icon.png`.
 - `#projects` is a dead anchor until #4.
 - `/cv.pdf` does not exist in `public/` — the "Download CV" link is broken.

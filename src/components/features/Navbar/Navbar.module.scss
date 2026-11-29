@@ -37,16 +37,12 @@
 }
 
 .desktopLinks {
-	display: none;
+	display: flex;
 	align-items: center;
 	gap: 52px;
 
-	@include tablet-up {
-		display: flex;
-	}
-
-	@include tablet {
-		gap: clamp(24px, 6.77vw, 52px);
+	@include below-desktop {
+		display: none;
 	}
 
 	a {
@@ -68,18 +64,19 @@
 }
 
 .desktopCta {
-	display: none;
+	display: block;
 
-	@include tablet-up {
-		display: block;
+	@include below-desktop {
+		display: none;
 	}
 }
 
 .hamburger {
+	display: none;
 	color: var(--text-primary);
 
-	@include tablet-up {
-		display: none;
+	@include below-desktop {
+		display: block;
 	}
 }
 
@@ -93,7 +90,7 @@
 	background: var(--surface);
 	border-bottom: 1px solid var(--surface-muted);
 
-	@include tablet-up {
+	@include desktop {
 		display: none;
 	}
 

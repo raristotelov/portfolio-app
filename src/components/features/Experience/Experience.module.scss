@@ -1,0 +1,39 @@
+@use "../../../styles/mixins" as *;
+
+.section {
+	padding: 80px 64px;
+	background: var(--surface);
+	border-top: 1px solid var(--border-subtle);
+
+	@include below-desktop {
+		padding: 48px 32px;
+	}
+}
+
+.container {
+	max-width: 800px;
+	margin: 0 auto;
+}
+
+.header {
+	text-align: center;
+	margin-bottom: 48px;
+}
+
+.title {
+	font-family: var(--font-sans);
+	font-size: 36px;
+	font-weight: 800;
+	color: var(--text-primary);
+	letter-spacing: -1.5px;
+
+	@include mobile {
+		font-size: clamp(28px, 9.23vw, 36px);
+	}
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
