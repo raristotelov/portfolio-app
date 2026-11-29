@@ -2,19 +2,21 @@
 
 **Status:** In Development
 **Route:** `/`
-**Figma:** Home — Light: Desktop `54:66`, Tablet `45:70`, Tablet Menu Open `105:1419`, Mobile `45:218`, Mobile Menu Open `45:363`. Dark: Desktop `63:76`, Tablet `66:178`, Tablet Menu Open `105:1537`, Mobile `66:419`, Mobile Menu Open `66:482`. Contact form states (Validation Errors / Sending / Success / Failure) — Light: Desktop `77:142` `77:180` `77:210` `77:242`, Tablet `78:438` `78:476` `78:506` `78:536`, Mobile `78:976` `78:1013` `78:1042` `78:1072`; Dark: Desktop `77:278` `77:295` `77:306` `77:318`, Tablet `78:570` `78:587` `78:598` `78:610`, Mobile `78:1105` `78:1121` `78:1131` `78:1142`. Experience section (#12) — Light: Desktop `98:306`, Tablet `101:646`, Mobile `101:1190`, Mobile Menu Open `101:1247`; Dark: Desktop `100:330`, Tablet `101:703`, Mobile `101:1280`, Mobile Menu Open `101:1313`
+**Figma:** Home — Light: Desktop `54:66`, Tablet `45:70`, Tablet Menu Open `105:1419`, Mobile `45:218`, Mobile Menu Open `45:363`. Dark: Desktop `63:76`, Tablet `66:178`, Tablet Menu Open `105:1537`, Mobile `66:419`, Mobile Menu Open `66:482`. Contact form states (Validation Errors / Sending / Success / Failure) — Light: Desktop `77:142` `77:180` `77:210` `77:242`, Tablet `78:438` `78:476` `78:506` `78:536`, Mobile `78:976` `78:1013` `78:1042` `78:1072`; Dark: Desktop `77:278` `77:295` `77:306` `77:318`, Tablet `78:570` `78:587` `78:598` `78:610`, Mobile `78:1105` `78:1121` `78:1131` `78:1142`. Experience section (#12) — Light: Desktop `98:306`, Tablet `101:646`, Mobile `101:1190`, Mobile Menu Open `101:1247`; Dark: Desktop `100:330`, Tablet `101:703`, Mobile `101:1280`, Mobile Menu Open `101:1313`. Testimonials section (#9) — Light: Desktop `121:410`, Tablet `125:1106`, Tablet Menu Open `125:1198`, Mobile `125:2056`, Mobile Menu Open `125:2148`; Dark: Desktop `125:460`, Tablet `125:1213`, Tablet Menu Open `125:1228`, Mobile `125:2163`, Mobile Menu Open `125:2178`
 
 Single-page portfolio; navigation scrolls between section anchors.
 
 ## Components
 
-- `Navbar` → `Hero` (`#home`) → `Experience` (`#experience`) → `Skills` (`#skills`) → `Contact` (`#contact`) → `Footer`
+- `Navbar` → `Hero` (`#home`) → `Experience` (`#experience`) → `Skills` (`#skills`) → `Testimonials` (`#testimonials`) → `Contact` (`#contact`) → `Footer`
 - `Projects` (`#projects`) exists but is not rendered (#4).
 
 ## Fields and actions
 
 - **Navbar:** links Home, Projects, Experience, Skills, Contact; "Hire Me" → `#contact`; theme toggle. Below desktop the links and Hire Me move into a menu toggle that closes on link tap.
 - **Experience:** entries from `src/data/experience.ts` — company logo linking to the company site (new tab), dates with duration, role, then either project items (title + description) or bullets. Dates sit under the logo on mobile. Dotted connector between cards.
+- **Testimonials:** entries from a data file (dummy data for now) — quote clamped to 6 lines with "Read more"/"Show less" expanding the card in place, author initials, name, role, date · relationship, LinkedIn icon; author row links to the person's LinkedIn (new tab). "View all recommendations on LinkedIn" → profile recommendations (new tab).
+- **Testimonials strip:** scrolls sideways endlessly; pauses on hover, while a card has keyboard focus, and while a card is expanded; a tap on the strip toggles pause/play. When the strip resumes (pointer leaves, focus leaves, or a tap resumes it), expanded cards collapse. With a mouse, an expanded card also collapses as soon as the pointer leaves that card; only one card is expanded at a time. An expanded card grows downward over the content below (incl. the "View all" link) without moving it; expand and collapse animate smoothly; no inner scrolling. Reduced motion: static, swipeable row.
 - **Company logos:** separate SVG files with light and dark versions (TeaCode, DevTeamBG); DC Byte has one.
 - **Theme:** stored choice in `localStorage` (`theme`) → OS preference → light. Set before paint.
 - **Hero:** "View Projects" → `#projects`; "Download CV" → `/cv.pdf`.
