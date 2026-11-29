@@ -45,6 +45,16 @@ $edge-fade-end: 92%;
 }
 
 @include motion-allowed {
+	.marquee {
+		touch-action: pan-y;
+		cursor: grab;
+	}
+
+	.marquee[data-dragging="true"] {
+		cursor: grabbing;
+		user-select: none;
+	}
+
 	.track {
 		animation: testimonialsScroll linear infinite;
 	}
@@ -52,6 +62,10 @@ $edge-fade-end: 92%;
 	.marquee[data-paused="true"] .track,
 	.marquee:has(:focus-visible) .track {
 		animation-play-state: paused;
+	}
+
+	.marquee:has(:focus-visible) {
+		mask-image: none;
 	}
 
 	@media (hover: hover) {

@@ -31,7 +31,7 @@ export default function TestimonialCard({
 	onCollapseEnd,
 	isDecorative = false,
 }: TestimonialCardProps) {
-	const { quote, name, role, date, relationship, initials, photo, linkedin } = testimonial;
+	const { quote, name, role, relationship, initials, photo, linkedin } = testimonial;
 	const quoteId = useId();
 	const roleId = useId();
 	const metaId = useId();
@@ -45,7 +45,7 @@ export default function TestimonialCard({
 
 	return (
 		<div className={styles.slot}>
-			<article className={cardClassName}>
+			<article className={cardClassName} data-open={isOpen}>
 				<span className={styles.quoteMark} aria-hidden="true">
 					&ldquo;
 				</span>
@@ -94,7 +94,7 @@ export default function TestimonialCard({
 						</span>
 
 						<span id={metaId} className={styles.meta}>
-							{`${date} · ${relationship}`}
+							{relationship}
 						</span>
 					</span>
 

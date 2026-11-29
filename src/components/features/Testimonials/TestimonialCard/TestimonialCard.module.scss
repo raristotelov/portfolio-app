@@ -3,7 +3,7 @@
 $card-width: 420px;
 $card-width-mobile: 320px;
 $card-height: 340px;
-$card-height-mobile: 280px;
+$card-height-mobile: 300px;
 $card-viewport-gutter: 48px;
 $quote-font-size: 14px;
 $quote-line-height: 1.6;
@@ -14,13 +14,15 @@ $expanded-border-accent-share: 20%;
 $avatar-hover-scale: 1.05;
 
 .slot {
+	--card-min-height: #{$card-height};
+	--card-height: max(var(--card-min-height), var(--testimonial-card-height, 0px));
 	position: relative;
 	width: $card-width;
-	height: $card-height;
+	height: var(--card-height);
 
 	@include mobile {
+		--card-min-height: #{$card-height-mobile};
 		width: min(#{$card-width-mobile}, calc(100vw - #{$card-viewport-gutter}));
-		height: $card-height-mobile;
 	}
 
 	@include reduced-motion {
@@ -36,7 +38,7 @@ $avatar-hover-scale: 1.05;
 	flex-direction: column;
 	gap: 16px;
 	width: 100%;
-	min-height: $card-height;
+	min-height: var(--card-height);
 	padding: 24px 28px;
 	background: var(--surface);
 	border: 1px solid var(--border-subtle);
@@ -45,7 +47,6 @@ $avatar-hover-scale: 1.05;
 	@include card-hover-lift;
 
 	@include mobile {
-		min-height: $card-height-mobile;
 		padding: 24px;
 	}
 
@@ -80,11 +81,10 @@ $avatar-hover-scale: 1.05;
 }
 
 .quoteWrap {
-	flex: 1 1 auto;
+	flex: 0 0 auto;
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
-	min-height: 0;
 	overflow: hidden;
 }
 
@@ -145,6 +145,7 @@ $avatar-hover-scale: 1.05;
 	display: flex;
 	align-items: flex-start;
 	gap: 12px;
+	margin-top: auto;
 	padding-top: 14px;
 	border-top: 1px solid var(--border-subtle);
 
@@ -200,9 +201,7 @@ $avatar-hover-scale: 1.05;
 .role,
 .meta {
 	display: block;
-	overflow: hidden;
-	white-space: nowrap;
-	text-overflow: ellipsis;
+	overflow-wrap: anywhere;
 	font-family: var(--font-sans);
 	line-height: normal;
 }
