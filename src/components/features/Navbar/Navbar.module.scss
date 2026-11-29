@@ -16,11 +16,11 @@
 	align-items: center;
 	justify-content: space-between;
 	max-width: 1200px;
+	height: calc(var(--navbar-height) - 1px);
 	margin: 0 auto;
-	padding: 20px 0;
 
 	@include below-desktop {
-		padding: 16px 32px;
+		padding: 0 32px;
 	}
 }
 
@@ -37,16 +37,12 @@
 }
 
 .desktopLinks {
-	display: none;
+	display: flex;
 	align-items: center;
 	gap: 52px;
 
-	@include tablet-up {
-		display: flex;
-	}
-
-	@include tablet {
-		gap: clamp(24px, 6.77vw, 52px);
+	@include below-desktop {
+		display: none;
 	}
 
 	a {
@@ -68,18 +64,23 @@
 }
 
 .desktopCta {
-	display: none;
+	display: block;
 
-	@include tablet-up {
-		display: block;
+	@include below-desktop {
+		display: none;
 	}
 }
 
 .hamburger {
+	display: none;
 	color: var(--text-primary);
 
-	@include tablet-up {
-		display: none;
+	@include below-desktop {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
 	}
 }
 
@@ -91,18 +92,26 @@
 		grid-template-rows 0.3s,
 		visibility 0s linear 0.3s;
 	background: var(--surface);
-	border-bottom: 1px solid var(--surface-muted);
 
-	@include tablet-up {
+	@include reduced-motion {
+		transition: none;
+	}
+
+	@include desktop {
 		display: none;
 	}
 
 	&.open {
 		grid-template-rows: 1fr;
 		visibility: visible;
+		border-bottom: 1px solid var(--surface-muted);
 		transition:
 			grid-template-rows 0.3s,
 			visibility 0s;
+
+		@include reduced-motion {
+			transition: none;
+		}
 	}
 }
 

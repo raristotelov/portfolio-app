@@ -1,0 +1,24 @@
+.item {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding-left: 14px;
+	border-left: 2px solid var(--accent-lighter);
+	overflow-wrap: anywhere;
+}
+
+.title {
+	font-family: var(--font-sans);
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: -0.3px;
+	color: var(--text-primary);
+}
+
+.description {
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 300;
+	line-height: 22.4px;
+	color: var(--text-strong);
+}

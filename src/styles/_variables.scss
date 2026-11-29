@@ -1,4 +1,7 @@
+@use "mixins" as *;
+
 :root {
+	--navbar-height: 88px;
 	--background: #f2f2f2;
 	--surface: #ffffff;
 	--surface-light: #e8e8e8;
@@ -14,6 +17,7 @@
 	--border-strong: #d1d5db;
 	--surface-muted: #f3f4f6;
 	--border-subtle: rgba(0, 0, 0, 0.05);
+	--shadow-card: 0 8px 24px rgba(0, 0, 0, 0.06);
 	--static-white: #ffffff;
 	--error: #dc2626;
 	--success: #15803d;
@@ -23,6 +27,10 @@
 	--font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
 	color-scheme: light;
+
+	@include below-desktop {
+		--navbar-height: 78px;
+	}
 }
 
 :root[data-theme="dark"] {

@@ -1,0 +1,139 @@
+@use "../../../../styles/mixins" as *;
+
+$card-border-width: 1px;
+$logo-height: 32px;
+$logo-height-tall: 48px;
+$logo-hover-scale: 1.03;
+$reveal-duration: 0.6s;
+
+.card {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	background: var(--surface);
+	border: $card-border-width solid var(--border-subtle);
+	border-radius: 16px;
+	padding: 28px 32px;
+	cursor: default;
+
+	@include card-hover-lift(30%);
+
+	@include motion-allowed {
+		&[data-reveal="hidden"] {
+			opacity: 0;
+		}
+
+		&[data-reveal="revealed"] {
+			animation: fadeUp $reveal-duration ease backwards;
+		}
+
+		&:hover .logo {
+			transform: scale($logo-hover-scale);
+		}
+	}
+
+	&:hover .duration {
+		color: var(--text-strong);
+	}
+
+	@include mobile {
+		padding-inline: clamp(12px, 6.15vw, 24px);
+	}
+}
+
+.heading {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	column-gap: 16px;
+
+	@include mobile {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+	}
+}
+
+.company {
+	display: flex;
+	align-items: center;
+}
+
+.companyLink {
+	display: block;
+	text-decoration: none;
+	transition: opacity 0.2s ease;
+
+	&:hover {
+		opacity: 0.7;
+	}
+}
+
+.logo {
+	display: block;
+	height: $logo-height;
+	width: auto;
+	max-width: 100%;
+	transform-origin: left center;
+	transition: transform 0.25s ease;
+}
+
+.logoTall {
+	height: $logo-height-tall;
+}
+
+.logoDark {
+	display: none;
+}
+
+:root[data-theme="dark"] {
+	.logoLight {
+		display: none;
+	}
+
+	.logoDark {
+		display: block;
+	}
+}
+
+.dates {
+	font-family: var(--font-mono);
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--accent);
+}
+
+.duration {
+	font-weight: 400;
+	color: var(--text-secondary);
+	white-space: nowrap;
+	transition: color 0.25s ease;
+}
+
+.role {
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text-secondary);
+}
+
+.projects {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.bullets {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+@include fade-up-keyframes;

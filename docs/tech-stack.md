@@ -8,21 +8,25 @@
 - **Fonts:** Sora and JetBrains Mono via `next/font/google`.
 - **Icons:** `react-icons`; skill logos are local SVGs in `public/skills/`.
 - **Analytics:** PostHog (`posthog-js`), production only, enabled when `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` are set.
-- **Testing:** Jest + React Testing Library, colocated with components.
+- **Email:** Resend, sent from the `/api/contact` route; template rendered with `react-dom/server`.
+- **Testing:** Jest + React Testing Library, colocated with components; jsdom and node projects.
 - **Lint / format:** ESLint + Prettier per the defaults; `lint` fails on any warning.
-- **Dark mode:** yes — follows the OS, overridable by a Navbar switch (#6).
+- **Dark mode:** yes — follows the OS, overridable by a Navbar switch.
 
 ## Structure
 
 ```
 src/
-├── app/          # layout, page, providers
+├── app/          # layout, page, providers, icons, api/contact
 ├── components/
 │   ├── features/ # page sections, Navbar, Footer
 │   └── ui/       # shared primitives
-├── constants/    # site structure (nav links)
+├── constants/    # nav links, contact, theme, email theme
 ├── data/         # section content (profile, projects, skills, socials)
-├── styles/       # _variables, _reset, _globals → main.scss
+├── emails/       # email templates
+├── hooks/        # useContactForm, useTheme
+├── lib/          # contact validation and email, theme helpers
+├── styles/       # _variables, _mixins, _reset, _globals → main.scss
 └── types/        # shared types
 ```
 
@@ -30,8 +34,7 @@ src/
 
 ## Exceptions to the defaults
 
-- **No database / Supabase** — static site.
+- **No database / Supabase** — one API route, no persistence.
 - **No Cypress** — no flows complex enough to need e2e.
 - **Unit tests only for components with behaviour** — presentational components have none.
-- **`data/` folder** — holds each section's content; not in the default layout.
-- **No `_mixins.scss` yet** — added when the first mixin is needed.
+- **`data/` and `emails/` folders** — not in the default layout.

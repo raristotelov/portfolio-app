@@ -67,8 +67,7 @@
 	letter-spacing: -2.5px;
 	line-height: 1.05;
 	margin-bottom: 12px;
-	opacity: 0;
-	animation: fadeUp 0.6s ease forwards 0.4s;
+	@include fade-up(0.6s, 0.4s);
 
 	@include mobile {
 		font-size: clamp(26px, 9.23vw, 36px);
@@ -85,8 +84,7 @@
 	color: var(--text-strong);
 	margin-bottom: 20px;
 	line-height: 1.4;
-	opacity: 0;
-	animation: fadeUp 0.6s ease forwards 0.5s;
+	@include fade-up(0.6s, 0.5s);
 }
 
 .highlight {
@@ -103,8 +101,7 @@
 	line-height: 1.75;
 	max-width: 480px;
 	margin-bottom: 36px;
-	opacity: 0;
-	animation: fadeUp 0.6s ease forwards 0.6s;
+	@include fade-up(0.6s, 0.6s);
 
 	@include below-desktop {
 		margin-inline: auto;
@@ -115,8 +112,7 @@
 	display: flex;
 	gap: 14px;
 	margin-bottom: 32px;
-	opacity: 0;
-	animation: fadeUp 0.6s ease forwards 0.7s;
+	@include fade-up(0.6s, 0.7s);
 
 	@include below-desktop {
 		flex-wrap: wrap;
@@ -129,8 +125,7 @@
 	flex-shrink: 0;
 	position: relative;
 	z-index: 1;
-	opacity: 0;
-	animation: fadeUp 0.8s ease forwards 0.5s;
+	@include fade-up(0.8s, 0.5s);
 }
 
 .avatarWrapper {
@@ -165,7 +160,10 @@
 	bottom: -10px;
 	border-radius: 50%;
 	border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
-	animation: pulse 4s ease-in-out infinite;
+
+	@include motion-allowed {
+		animation: pulse 4s ease-in-out infinite;
+	}
 }
 
 .avatarBadge {
