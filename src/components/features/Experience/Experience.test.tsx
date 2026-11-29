@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { EXPERIENCE_NEW_TAB_HINT } from "@/constants/experience";
 import { experience } from "@/data/experience";
 import type { Experience as ExperienceEntry } from "@/types/experience";
 import Experience from "./Experience";
@@ -63,4 +64,17 @@ describe("Experience", () => {
 			});
 		}
 	});
+
+	it.each(experience.map((entry) => [entry.company, entry] as const))(
+		"describes the %s logo link as opening in a new tab while the heading keeps the company name",
+		(_company, entry) => {
+			render(<Experience />);
+
+			const card = within(getCard(entry));
+			const link = card.getByRole("link", { name: entry.company });
+
+			expect(link).toHaveAccessibleDescription(EXPERIENCE_NEW_TAB_HINT);
+			expect(card.getByRole("heading", { level: 3 })).toHaveAccessibleName(entry.company);
+		},
+	);
 });

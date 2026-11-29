@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { EXPERIENCE_NEW_TAB_HINT_ID } from "@/constants/experience";
 import { useRevealOnScroll } from "@/hooks/useRevealOnScroll";
 import type { Experience } from "@/types/experience";
 import ExperienceBullet from "./ExperienceBullet";
@@ -12,18 +13,30 @@ interface ExperienceCardProps {
 }
 
 export default function ExperienceCard({ entry }: ExperienceCardProps) {
-	const { ref, status } = useRevealOnScroll<HTMLElement>();
+	const { ref, status, revealDelayMs } = useRevealOnScroll<HTMLElement>();
 	const { logo } = entry;
 	const baseLogoClasses = [styles.logo, logo.tall ? styles.logoTall : null];
 	const lightLogoClassName = [...baseLogoClasses, logo.darkSrc ? styles.logoLight : null].filter(Boolean).join(" ");
 	const darkLogoClassName = [...baseLogoClasses, styles.logoDark].filter(Boolean).join(" ");
 
 	return (
-		<article ref={ref} className={styles.card} data-reveal={status}>
+		<article
+			ref={ref}
+			className={styles.card}
+			data-reveal={status}
+			style={revealDelayMs > 0 ? { animationDelay: `${revealDelayMs}ms` } : undefined}
+		>
 			<div className={styles.heading}>
 				<div className={styles.top}>
 					<h3 className={styles.company}>
-						<a href={entry.url} target="_blank" rel="noopener noreferrer" aria-label={entry.company} className={styles.companyLink}>
+						<a
+							href={entry.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label={entry.company}
+							aria-describedby={EXPERIENCE_NEW_TAB_HINT_ID}
+							className={styles.companyLink}
+						>
 							<Image
 								src={logo.lightSrc}
 								alt=""

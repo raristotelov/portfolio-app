@@ -31,6 +31,10 @@ Single-page portfolio; navigation scrolls between section anchors.
 
 ## Notes
 
+- Experience cards fade up as they scroll into view; they start visible, so they show without JS.
+- Reduced motion (`prefers-reduced-motion: reduce`): no fades, lifts, scaling, smooth scrolling or menu slide; content shows immediately.
+- Anchor jumps stop below the fixed navbar (`scroll-padding-top: var(--navbar-height)`).
+
 - Honeypot field `nx_trap` — filled → `200` with no email sent.
 - Submit disabled while sending; label "Sending…".
 - Env: `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`.

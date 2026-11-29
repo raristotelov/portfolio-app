@@ -27,6 +27,7 @@ Source of truth: `src/styles/_variables.scss`, mirrored by the Figma `Colors` co
 | `--hero-gradient-end` | `#f8f9fc`          | `#0f1218`                | hero gradient               |
 
 - `--surface` darkens in dark mode; `--static-white` never does.
+- `--shadow-card` — `0 8px 24px rgba(0,0,0,0.06)`, card hover shadow; same in both modes.
 
 ## Typography
 
@@ -34,6 +35,15 @@ Source of truth: `src/styles/_variables.scss`, mirrored by the Figma `Colors` co
 - **Mono:** JetBrains Mono — 400, 500, 700 (`--font-mono`).
 - Only weights Figma has; no local-only fonts.
 
-## Breakpoints
+## Layout
 
-- Mixins in `src/styles/_mixins.scss`: `mobile`, `tablet`, `tablet-up`, `below-desktop`.
+- `--navbar-height` — 88px, 78px below 1280. Sets the navbar height and `scroll-padding-top`, so anchor jumps clear the fixed navbar.
+
+## Mixins
+
+`src/styles/_mixins.scss`:
+
+- **Breakpoints:** `mobile`, `tablet`, `tablet-up`, `below-desktop`, `desktop`.
+- **Motion:** `motion-allowed` and `reduced-motion` wrap the `prefers-reduced-motion` queries; `fade-up` applies the hidden start state and animation only when motion is allowed; `fade-up-keyframes` defines `fadeUp`.
+- **Cards:** `card-hover-lift` — shared card hover (lift, shadow, optional accent border share).
+- **Utility:** `visually-hidden`.

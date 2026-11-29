@@ -1,5 +1,9 @@
 @use "../../../styles/mixins" as *;
 
+$card-gap: 20px;
+$connector-width: 2px;
+$connector-opacity: 0.35;
+
 .section {
 	padding: 80px 64px;
 	background: var(--surface);
@@ -33,9 +37,18 @@
 }
 
 .list {
-	--experience-card-gap: 20px;
-
 	display: flex;
 	flex-direction: column;
-	gap: var(--experience-card-gap);
+}
+
+.connector {
+	align-self: center;
+	width: 0;
+	height: $card-gap;
+	border-left: $connector-width dotted var(--accent);
+	opacity: $connector-opacity;
+}
+
+.newTabHint {
+	@include visually-hidden;
 }

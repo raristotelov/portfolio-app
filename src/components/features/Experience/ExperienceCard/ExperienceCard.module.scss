@@ -1,16 +1,12 @@
 @use "../../../../styles/mixins" as *;
 
 $card-border-width: 1px;
-$connector-width: 2px;
-$connector-opacity: 0.35;
 $logo-height: 32px;
 $logo-height-tall: 48px;
 $logo-hover-scale: 1.03;
 $reveal-duration: 0.6s;
-$reveal-stagger: 0.12s;
 
 .card {
-	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: 18px;
@@ -22,19 +18,6 @@ $reveal-stagger: 0.12s;
 
 	@include card-hover-lift(30%);
 
-	&:not(:last-child)::after {
-		content: "";
-		position: absolute;
-		bottom: calc(-1 * (#{$card-border-width} + var(--experience-card-gap)));
-		left: 50%;
-		width: 0;
-		height: var(--experience-card-gap);
-		border-left: $connector-width dotted var(--accent);
-		opacity: $connector-opacity;
-		transform: translateX(-#{$connector-width * 0.5});
-		pointer-events: none;
-	}
-
 	@include motion-allowed {
 		&[data-reveal="hidden"] {
 			opacity: 0;
@@ -42,14 +25,6 @@ $reveal-stagger: 0.12s;
 
 		&[data-reveal="revealed"] {
 			animation: fadeUp $reveal-duration ease backwards;
-
-			&:nth-child(2) {
-				animation-delay: $reveal-stagger;
-			}
-
-			&:nth-child(3) {
-				animation-delay: $reveal-stagger * 2;
-			}
 		}
 
 		&:hover .logo {

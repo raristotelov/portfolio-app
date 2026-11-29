@@ -63,15 +63,21 @@ $breakpoint-desktop: 1280px;
 }
 
 @mixin card-hover-lift($border-accent-share: 15%) {
-	transition: all 0.25s ease;
+	transition:
+		transform 0.25s ease,
+		box-shadow 0.25s ease,
+		border-color 0.25s ease;
 
 	&:hover {
+		box-shadow: var(--shadow-card);
+
+		@if $border-accent-share {
+			border-color: color-mix(in srgb, var(--accent) $border-accent-share, transparent);
+		}
+
 		@include motion-allowed {
 			transform: translateY(-3px);
 		}
-
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-		border-color: color-mix(in srgb, var(--accent) $border-accent-share, transparent);
 	}
 }
 

@@ -52,18 +52,11 @@
 	text-align: center;
 	border: 1px solid var(--border-subtle);
 	flex: 1 1 0;
-	transition: all 0.25s ease;
+
+	@include card-hover-lift(null);
 
 	@include mobile {
 		flex: 0 0 auto;
-	}
-
-	&:hover {
-		@include motion-allowed {
-			transform: translateY(-3px);
-		}
-
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 	}
 }
 
