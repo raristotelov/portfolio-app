@@ -59,7 +59,10 @@
 	}
 
 	&:hover {
-		transform: translateY(-3px);
+		@include motion-allowed {
+			transform: translateY(-3px);
+		}
+
 		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 	}
 }
@@ -137,7 +140,11 @@
 
 	&:hover:not(:disabled) {
 		background: var(--accent-fill-hover);
-		transform: translateY(-1px);
+
+		@include motion-allowed {
+			transform: translateY(-1px);
+		}
+
 		box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 30%, transparent);
 	}
 

@@ -1,3 +1,7 @@
+"use client";
+
+import Image from "next/image";
+import { useRevealOnScroll } from "@/hooks/useRevealOnScroll";
 import type { Experience } from "@/types/experience";
 import ExperienceBullet from "./ExperienceBullet";
 import ExperienceProjectItem from "./ExperienceProjectItem";
@@ -8,13 +12,45 @@ interface ExperienceCardProps {
 }
 
 export default function ExperienceCard({ entry }: ExperienceCardProps) {
+	const { ref, status } = useRevealOnScroll<HTMLElement>();
+	const { logo } = entry;
+	const baseLogoClasses = [styles.logo, logo.tall ? styles.logoTall : null];
+	const lightLogoClassName = [...baseLogoClasses, logo.darkSrc ? styles.logoLight : null].filter(Boolean).join(" ");
+	const darkLogoClassName = [...baseLogoClasses, styles.logoDark].filter(Boolean).join(" ");
+
 	return (
-		<article className={styles.card}>
+		<article ref={ref} className={styles.card} data-reveal={status}>
 			<div className={styles.heading}>
 				<div className={styles.top}>
-					<h3 className={styles.company}>{entry.company}</h3>
+					<h3 className={styles.company}>
+						<a href={entry.url} target="_blank" rel="noopener noreferrer" aria-label={entry.company} className={styles.companyLink}>
+							<Image
+								src={logo.lightSrc}
+								alt=""
+								width={logo.width}
+								height={logo.height}
+								loading="eager"
+								className={lightLogoClassName}
+							/>
 
-					<p className={styles.dates}>{entry.dates}</p>
+							{logo.darkSrc ? (
+								<Image
+									src={logo.darkSrc}
+									alt=""
+									width={logo.width}
+									height={logo.height}
+									loading="eager"
+									className={darkLogoClassName}
+								/>
+							) : null}
+						</a>
+					</h3>
+
+					<p className={styles.dates}>
+						<span>{entry.dates}</span>
+
+						<span className={styles.duration}>{` · ${entry.duration}`}</span>
+					</p>
 				</div>
 
 				<p className={styles.role}>{entry.role}</p>

@@ -1,16 +1,65 @@
 @use "../../../../styles/mixins" as *;
 
+$card-border-width: 1px;
+$connector-width: 2px;
+$connector-opacity: 0.35;
+$logo-height: 32px;
+$logo-height-tall: 48px;
+$logo-hover-scale: 1.03;
+$reveal-duration: 0.6s;
+$reveal-stagger: 0.12s;
+
 .card {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	gap: 18px;
 	background: var(--surface);
-	border: 1px solid var(--border-subtle);
+	border: $card-border-width solid var(--border-subtle);
 	border-radius: 16px;
 	padding: 28px 32px;
 	cursor: default;
 
-	@include card-hover-lift;
+	@include card-hover-lift(30%);
+
+	&:not(:last-child)::after {
+		content: "";
+		position: absolute;
+		bottom: calc(-1 * (#{$card-border-width} + var(--experience-card-gap)));
+		left: 50%;
+		width: 0;
+		height: var(--experience-card-gap);
+		border-left: $connector-width dotted var(--accent);
+		opacity: $connector-opacity;
+		transform: translateX(-#{$connector-width * 0.5});
+		pointer-events: none;
+	}
+
+	@include motion-allowed {
+		&[data-reveal="hidden"] {
+			opacity: 0;
+		}
+
+		&[data-reveal="revealed"] {
+			animation: fadeUp $reveal-duration ease backwards;
+
+			&:nth-child(2) {
+				animation-delay: $reveal-stagger;
+			}
+
+			&:nth-child(3) {
+				animation-delay: $reveal-stagger * 2;
+			}
+		}
+
+		&:hover .logo {
+			transform: scale($logo-hover-scale);
+		}
+	}
+
+	&:hover .duration {
+		color: var(--text-strong);
+	}
 
 	@include mobile {
 		padding-inline: clamp(12px, 6.15vw, 24px);
@@ -38,12 +87,45 @@
 }
 
 .company {
-	font-family: var(--font-sans);
-	font-size: 19px;
-	font-weight: 700;
-	letter-spacing: -0.5px;
-	color: var(--text-primary);
-	overflow-wrap: anywhere;
+	display: flex;
+	align-items: center;
+}
+
+.companyLink {
+	display: block;
+	text-decoration: none;
+	transition: opacity 0.2s ease;
+
+	&:hover {
+		opacity: 0.7;
+	}
+}
+
+.logo {
+	display: block;
+	height: $logo-height;
+	width: auto;
+	max-width: 100%;
+	transform-origin: left center;
+	transition: transform 0.25s ease;
+}
+
+.logoTall {
+	height: $logo-height-tall;
+}
+
+.logoDark {
+	display: none;
+}
+
+:root[data-theme="dark"] {
+	.logoLight {
+		display: none;
+	}
+
+	.logoDark {
+		display: block;
+	}
 }
 
 .dates {
@@ -51,6 +133,13 @@
 	font-size: 13px;
 	font-weight: 500;
 	color: var(--accent);
+}
+
+.duration {
+	font-weight: 400;
+	color: var(--text-secondary);
+	white-space: nowrap;
+	transition: color 0.25s ease;
 }
 
 .role {
@@ -71,3 +160,5 @@
 	flex-direction: column;
 	gap: 10px;
 }
+
+@include fade-up-keyframes;

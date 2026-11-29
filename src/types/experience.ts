@@ -3,9 +3,20 @@ export interface ExperienceProject {
 	description: string;
 }
 
+export interface ExperienceLogo {
+	lightSrc: string;
+	darkSrc?: string;
+	width: number;
+	height: number;
+	tall?: boolean;
+}
+
 interface ExperienceBase {
 	company: string;
+	url: string;
+	logo: ExperienceLogo;
 	dates: string;
+	duration: string;
 	role: string;
 }
 

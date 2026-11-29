@@ -7,8 +7,7 @@
 }
 
 .animated {
-	opacity: 0;
-	animation: fadeUp 0.6s ease forwards 0.8s;
+	@include fade-up(0.6s, 0.8s);
 }
 
 .link {

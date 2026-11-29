@@ -18,4 +18,6 @@
 - `Theme Toggle`.
 - `Contact Notification` — the email template (`82:308`).
 - `Favicon` — Light / Dark; `Apple Icon` (board `86:313`).
+- `Experience Bullet`, `Experience Project`.
+- Logos: `logo/teacode`, `logo/devteambg` (Light / Dark), `logo/dcbyte`.
 - Icons: `icon/*`, `skill/*`.

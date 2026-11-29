@@ -43,13 +43,35 @@ $breakpoint-desktop: 1280px;
 	border: 0;
 }
 
-@mixin card-hover-lift {
+@mixin motion-allowed {
+	@media (prefers-reduced-motion: no-preference) {
+		@content;
+	}
+}
+
+@mixin reduced-motion {
+	@media (prefers-reduced-motion: reduce) {
+		@content;
+	}
+}
+
+@mixin fade-up($duration, $delay: 0s, $fill-mode: forwards) {
+	@include motion-allowed {
+		opacity: 0;
+		animation: fadeUp $duration ease $fill-mode $delay;
+	}
+}
+
+@mixin card-hover-lift($border-accent-share: 15%) {
 	transition: all 0.25s ease;
 
 	&:hover {
-		transform: translateY(-3px);
+		@include motion-allowed {
+			transform: translateY(-3px);
+		}
+
 		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-		border-color: color-mix(in srgb, var(--accent) 15%, transparent);
+		border-color: color-mix(in srgb, var(--accent) $border-accent-share, transparent);
 	}
 }
 

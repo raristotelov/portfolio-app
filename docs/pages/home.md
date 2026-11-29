@@ -14,7 +14,8 @@ Single-page portfolio; navigation scrolls between section anchors.
 ## Fields and actions
 
 - **Navbar:** links Home, Projects, Experience, Skills, Contact; "Hire Me" → `#contact`; theme toggle. Below desktop the links and Hire Me move into a menu toggle that closes on link tap.
-- **Experience:** entries from `src/data/experience.ts` — company, dates, role, then either project items (title + description) or bullets. Dates sit under the company on mobile.
+- **Experience:** entries from `src/data/experience.ts` — company logo linking to the company site (new tab), dates with duration, role, then either project items (title + description) or bullets. Dates sit under the logo on mobile. Dotted connector between cards.
+- **Company logos:** separate SVG files with light and dark versions (TeaCode, DevTeamBG); DC Byte has one.
 - **Theme:** stored choice in `localStorage` (`theme`) → OS preference → light. Set before paint.
 - **Hero:** "View Projects" → `#projects`; "Download CV" → `/cv.pdf`.
 - **Contact cards:** Email (`mailto:`), Location.

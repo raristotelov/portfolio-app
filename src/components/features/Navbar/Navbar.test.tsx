@@ -17,6 +17,36 @@ function getMobileMenu(container: HTMLElement) {
 	return menu;
 }
 
+describe("Navbar links", () => {
+	const expectedLinks = [
+		{ label: "Home", href: "#home" },
+		{ label: "Projects", href: "#projects" },
+		{ label: "Experience", href: "#experience" },
+		{ label: "Skills", href: "#skills" },
+		{ label: "Contact", href: "#contact" },
+	];
+
+	it("lists the links in order, with Experience between Projects and Skills", () => {
+		expect(navLinks.map(({ label, href }) => ({ label, href }))).toEqual(expectedLinks);
+	});
+
+	it("renders every link in the mobile menu, which the tablet layout uses", () => {
+		const { container } = render(<Navbar />);
+		const links = within(getMobileMenu(container)).getAllByRole("link");
+
+		expectedLinks.forEach((expected, index) => {
+			expect(links[index]).toHaveTextContent(expected.label);
+			expect(links[index]).toHaveAttribute("href", expected.href);
+		});
+	});
+
+	it("puts Hire Me inside the mobile menu", () => {
+		const { container } = render(<Navbar />);
+
+		expect(within(getMobileMenu(container)).getByRole("link", { name: "Hire Me" })).toHaveAttribute("href", "#contact");
+	});
+});
+
 describe("Navbar mobile menu", () => {
 	it("starts closed", () => {
 		render(<Navbar />);

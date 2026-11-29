@@ -1,7 +1,13 @@
+@use "mixins" as *;
+
 html {
-	scroll-behavior: smooth;
+	scroll-padding-top: var(--navbar-height);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
+
+	@include motion-allowed {
+		scroll-behavior: smooth;
+	}
 }
 
 body {

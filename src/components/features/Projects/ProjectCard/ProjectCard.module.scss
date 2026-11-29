@@ -1,3 +1,5 @@
+@use "../../../../styles/mixins" as *;
+
 .card {
 	position: relative;
 	background: var(--surface);
@@ -5,7 +7,9 @@
 	overflow: hidden;
 
 	&:hover .image {
-		transform: scale(1.05);
+		@include motion-allowed {
+			transform: scale(1.05);
+		}
 	}
 
 	&:hover .overlay {

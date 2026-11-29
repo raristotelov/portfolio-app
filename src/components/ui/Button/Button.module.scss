@@ -1,3 +1,5 @@
+@use "../../../styles/mixins" as *;
+
 .btn {
 	display: inline-flex;
 	align-items: center;
@@ -17,7 +19,11 @@
 
 	&:hover {
 		background: var(--accent-fill-hover);
-		transform: translateY(-1px);
+
+		@include motion-allowed {
+			transform: translateY(-1px);
+		}
+
 		box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 30%, transparent);
 	}
 }
