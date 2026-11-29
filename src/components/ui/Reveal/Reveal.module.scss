@@ -1,0 +1,25 @@
+@use "../../../styles/mixins" as *;
+
+$reveal-duration: 0.6s;
+
+.reveal {
+	@include motion-allowed {
+		:global(html[data-scroll-reveal]) &[data-reveal="idle"],
+		:global(html[data-scroll-reveal]) &[data-reveal="hidden"] {
+			opacity: 0;
+		}
+
+		:global(html[data-scroll-reveal]) &[data-reveal="revealed"] {
+			animation: fadeUp $reveal-duration ease backwards;
+		}
+	}
+
+	@media print {
+		:global(html[data-scroll-reveal]) &[data-reveal] {
+			opacity: 1;
+			animation: none;
+		}
+	}
+}
+
+@include fade-up-keyframes;

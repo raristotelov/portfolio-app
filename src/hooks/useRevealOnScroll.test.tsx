@@ -1,6 +1,35 @@
 import { act, render, screen } from "@testing-library/react";
-import { REDUCED_MOTION_QUERY, SCROLL_REVEAL_ROOT_MARGIN, SCROLL_REVEAL_STAGGER_MS, SCROLL_REVEAL_THRESHOLD } from "@/constants/scrollReveal";
+import {
+	REDUCED_MOTION_QUERY,
+	SCROLL_REVEAL_MAX_STAGGER_STEPS,
+	SCROLL_REVEAL_READY_ATTRIBUTE,
+	SCROLL_REVEAL_ROOT_MARGIN,
+	SCROLL_REVEAL_STAGGER_MS,
+	SCROLL_REVEAL_THRESHOLD,
+} from "@/constants/scrollReveal";
 import { useRevealOnScroll } from "./useRevealOnScroll";
+
+interface Report {
+	testId: string;
+	isIntersecting: boolean;
+	peeking?: boolean;
+}
+
+const CARD_HEIGHT = 400;
+const BELOW_FOLD_GAP = 100;
+const PEEK_HEIGHT = 50;
+
+function belowFoldRect() {
+	const top = window.innerHeight + BELOW_FOLD_GAP;
+
+	return { top, bottom: top + CARD_HEIGHT };
+}
+
+function peekingRect() {
+	const top = window.innerHeight - PEEK_HEIGHT;
+
+	return { top, bottom: top + CARD_HEIGHT };
+}
 
 class MockIntersectionObserver {
 	static instances: MockIntersectionObserver[] = [];
@@ -21,8 +50,8 @@ class MockIntersectionObserver {
 		MockIntersectionObserver.instances.push(this);
 	}
 
-	trigger(isIntersecting: boolean) {
-		this.callback([{ isIntersecting } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+	deliver(entries: IntersectionObserverEntry[]) {
+		this.callback(entries, this as unknown as IntersectionObserver);
 	}
 }
 
@@ -46,8 +75,25 @@ function Harness({ testId = "card" }: { testId?: string }) {
 	return <div ref={ref} data-testid={testId} data-reveal={status} data-delay={revealDelayMs} />;
 }
 
-function nextFrame() {
-	return act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+function getObserver() {
+	return MockIntersectionObserver.instances[0];
+}
+
+function report(...reports: Report[]) {
+	const entries = reports.map(
+		({ testId, isIntersecting, peeking = false }) =>
+			({
+				target: screen.getByTestId(testId),
+				isIntersecting,
+				boundingClientRect: peeking ? peekingRect() : belowFoldRect(),
+			}) as unknown as IntersectionObserverEntry,
+	);
+
+	act(() => getObserver().deliver(entries));
+}
+
+function getDelays(testIds: string[]) {
+	return testIds.map((testId) => Number(screen.getByTestId(testId).getAttribute("data-delay")));
 }
 
 describe("useRevealOnScroll", () => {
@@ -55,6 +101,13 @@ describe("useRevealOnScroll", () => {
 		Reflect.deleteProperty(window, "IntersectionObserver");
 		Reflect.deleteProperty(window, "matchMedia");
 		MockIntersectionObserver.instances = [];
+		document.documentElement.removeAttribute(SCROLL_REVEAL_READY_ATTRIBUTE);
+	});
+
+	it("marks the page as ready on mount so the failsafe keeps the reveal", () => {
+		render(<Harness />);
+
+		expect(document.documentElement).toHaveAttribute(SCROLL_REVEAL_READY_ATTRIBUTE);
 	});
 
 	describe("without IntersectionObserver support", () => {
@@ -74,7 +127,7 @@ describe("useRevealOnScroll", () => {
 			render(<Harness />);
 
 			expect(MockIntersectionObserver.instances).toHaveLength(1);
-			expect(MockIntersectionObserver.instances[0].options).toEqual({
+			expect(getObserver().options).toEqual({
 				threshold: SCROLL_REVEAL_THRESHOLD,
 				rootMargin: SCROLL_REVEAL_ROOT_MARGIN,
 			});
@@ -83,10 +136,23 @@ describe("useRevealOnScroll", () => {
 		it("observes the card element once", () => {
 			render(<Harness />);
 
-			const [observer] = MockIntersectionObserver.instances;
+			expect(getObserver().observe).toHaveBeenCalledTimes(1);
+			expect(getObserver().observe).toHaveBeenCalledWith(screen.getByTestId("card"));
+		});
 
-			expect(observer.observe).toHaveBeenCalledTimes(1);
-			expect(observer.observe).toHaveBeenCalledWith(screen.getByTestId("card"));
+		it("shares one observer between all cards", () => {
+			render(
+				<>
+					<Harness testId="first" />
+
+					<Harness testId="second" />
+
+					<Harness testId="third" />
+				</>,
+			);
+
+			expect(MockIntersectionObserver.instances).toHaveLength(1);
+			expect(getObserver().observe).toHaveBeenCalledTimes(3);
 		});
 
 		it("stays idle until the observer reports", () => {
@@ -98,73 +164,37 @@ describe("useRevealOnScroll", () => {
 		it("hides the card when it is not intersecting", () => {
 			render(<Harness />);
 
-			act(() => MockIntersectionObserver.instances[0].trigger(false));
+			report({ testId: "card", isIntersecting: false });
 
 			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "hidden");
 		});
 
-		it("reveals the card when it becomes intersecting", () => {
+		it("hides a card on its first report when it is fully below the fold", () => {
 			render(<Harness />);
 
-			act(() => MockIntersectionObserver.instances[0].trigger(false));
-			act(() => MockIntersectionObserver.instances[0].trigger(true));
+			report({ testId: "card", isIntersecting: false, peeking: false });
+
+			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "hidden");
+		});
+
+		it("reveals a card on its first report when only a strip of it is in the viewport", () => {
+			render(<Harness />);
+
+			report({ testId: "card", isIntersecting: false, peeking: true });
 
 			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "revealed");
 		});
 
-		it("leaves a card that is already visible on the first report idle so it does not replay the animation", () => {
+		it("keeps a card hidden when a later report is not intersecting even if a strip of it is in the viewport", () => {
 			render(<Harness />);
 
-			act(() => MockIntersectionObserver.instances[0].trigger(true));
+			report({ testId: "card", isIntersecting: false, peeking: false });
+			report({ testId: "card", isIntersecting: false, peeking: true });
 
-			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "idle");
+			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "hidden");
 		});
 
-		it("disconnects the observer after the reveal", () => {
-			render(<Harness />);
-
-			act(() => MockIntersectionObserver.instances[0].trigger(true));
-
-			expect(MockIntersectionObserver.instances[0].disconnect).toHaveBeenCalledTimes(1);
-		});
-
-		it("does not disconnect while the card is still hidden", () => {
-			render(<Harness />);
-
-			act(() => MockIntersectionObserver.instances[0].trigger(false));
-
-			expect(MockIntersectionObserver.instances[0].disconnect).not.toHaveBeenCalled();
-		});
-
-		it("stays revealed when a later report says it is not intersecting", () => {
-			render(<Harness />);
-
-			act(() => MockIntersectionObserver.instances[0].trigger(false));
-			act(() => MockIntersectionObserver.instances[0].trigger(true));
-			act(() => MockIntersectionObserver.instances[0].trigger(false));
-
-			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "revealed");
-		});
-
-		it("disconnects the observer on unmount", () => {
-			const { unmount } = render(<Harness />);
-
-			unmount();
-
-			expect(MockIntersectionObserver.instances[0].disconnect).toHaveBeenCalledTimes(1);
-		});
-
-		it("never creates a second observer", () => {
-			const { rerender } = render(<Harness />);
-
-			rerender(<Harness />);
-
-			expect(MockIntersectionObserver.instances).toHaveLength(1);
-		});
-
-		it("staggers cards revealed in the same frame and does not delay a card revealed on its own", async () => {
-			await nextFrame();
-
+		it("orders initially visible cards by document position together with intersecting ones", () => {
 			render(
 				<>
 					<Harness testId="first" />
@@ -175,28 +205,181 @@ describe("useRevealOnScroll", () => {
 				</>,
 			);
 
-			const [first, second, third] = MockIntersectionObserver.instances;
+			report(
+				{ testId: "third", isIntersecting: false, peeking: true },
+				{ testId: "first", isIntersecting: true },
+				{ testId: "second", isIntersecting: true },
+			);
 
-			act(() => {
-				first.trigger(false);
-				second.trigger(false);
-				third.trigger(false);
-			});
+			expect(getDelays(["first", "second", "third"])).toEqual([0, SCROLL_REVEAL_STAGGER_MS, SCROLL_REVEAL_STAGGER_MS * 2]);
+		});
 
-			act(() => {
-				first.trigger(true);
-				second.trigger(true);
-			});
+		it("reveals the card when it becomes intersecting", () => {
+			render(<Harness />);
 
-			expect(screen.getByTestId("first")).toHaveAttribute("data-delay", "0");
-			expect(screen.getByTestId("second")).toHaveAttribute("data-delay", String(SCROLL_REVEAL_STAGGER_MS));
+			report({ testId: "card", isIntersecting: false });
+			report({ testId: "card", isIntersecting: true });
 
-			await nextFrame();
+			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "revealed");
+		});
 
-			act(() => third.trigger(true));
+		it("reveals a card that is already intersecting on the first report", () => {
+			render(<Harness />);
 
-			expect(screen.getByTestId("third")).toHaveAttribute("data-reveal", "revealed");
-			expect(screen.getByTestId("third")).toHaveAttribute("data-delay", "0");
+			report({ testId: "card", isIntersecting: true });
+
+			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "revealed");
+		});
+
+		it("stops observing a card once it is revealed", () => {
+			render(<Harness />);
+
+			report({ testId: "card", isIntersecting: true });
+
+			expect(getObserver().unobserve).toHaveBeenCalledWith(screen.getByTestId("card"));
+		});
+
+		it("disconnects the shared observer once every card is revealed", () => {
+			render(<Harness />);
+
+			report({ testId: "card", isIntersecting: true });
+
+			expect(getObserver().disconnect).toHaveBeenCalledTimes(1);
+		});
+
+		it("keeps the shared observer while another card is still waiting", () => {
+			render(
+				<>
+					<Harness testId="first" />
+
+					<Harness testId="second" />
+				</>,
+			);
+
+			report({ testId: "first", isIntersecting: true });
+
+			expect(getObserver().disconnect).not.toHaveBeenCalled();
+		});
+
+		it("does not unobserve while the card is still hidden", () => {
+			render(<Harness />);
+
+			report({ testId: "card", isIntersecting: false });
+
+			expect(getObserver().unobserve).not.toHaveBeenCalled();
+			expect(getObserver().disconnect).not.toHaveBeenCalled();
+		});
+
+		it("stays revealed when a later report says it is not intersecting", () => {
+			render(
+				<>
+					<Harness testId="card" />
+
+					<Harness testId="other" />
+				</>,
+			);
+
+			report({ testId: "card", isIntersecting: true });
+			report({ testId: "card", isIntersecting: false });
+
+			expect(screen.getByTestId("card")).toHaveAttribute("data-reveal", "revealed");
+		});
+
+		it("unobserves and disconnects on unmount", () => {
+			const { unmount } = render(<Harness />);
+			const element = screen.getByTestId("card");
+
+			unmount();
+
+			expect(getObserver().unobserve).toHaveBeenCalledWith(element);
+			expect(getObserver().disconnect).toHaveBeenCalledTimes(1);
+		});
+
+		it("never creates a second observer on rerender", () => {
+			const { rerender } = render(<Harness />);
+
+			rerender(<Harness />);
+
+			expect(MockIntersectionObserver.instances).toHaveLength(1);
+		});
+
+		it("staggers a batch by document position even when it is delivered out of order", () => {
+			render(
+				<>
+					<Harness testId="first" />
+
+					<Harness testId="second" />
+
+					<Harness testId="third" />
+
+					<Harness testId="fourth" />
+				</>,
+			);
+
+			report(
+				{ testId: "second", isIntersecting: true },
+				{ testId: "fourth", isIntersecting: true },
+				{ testId: "first", isIntersecting: true },
+				{ testId: "third", isIntersecting: true },
+			);
+
+			expect(getDelays(["first", "second", "third", "fourth"])).toEqual([
+				0,
+				SCROLL_REVEAL_STAGGER_MS,
+				SCROLL_REVEAL_STAGGER_MS * 2,
+				SCROLL_REVEAL_STAGGER_MS * 3,
+			]);
+		});
+
+		it("orders only the intersecting cards of a mixed batch", () => {
+			render(
+				<>
+					<Harness testId="first" />
+
+					<Harness testId="second" />
+
+					<Harness testId="third" />
+				</>,
+			);
+
+			report({ testId: "third", isIntersecting: true }, { testId: "second", isIntersecting: false }, { testId: "first", isIntersecting: true });
+
+			expect(screen.getByTestId("second")).toHaveAttribute("data-reveal", "hidden");
+			expect(getDelays(["first", "third"])).toEqual([0, SCROLL_REVEAL_STAGGER_MS]);
+		});
+
+		it("does not delay a card revealed in a later batch", () => {
+			render(
+				<>
+					<Harness testId="first" />
+
+					<Harness testId="second" />
+				</>,
+			);
+
+			report({ testId: "first", isIntersecting: true });
+			report({ testId: "second", isIntersecting: true });
+
+			expect(getDelays(["first", "second"])).toEqual([0, 0]);
+		});
+
+		it("caps the stagger of a large batch at the maximum number of steps", () => {
+			const testIds = Array.from({ length: SCROLL_REVEAL_MAX_STAGGER_STEPS + 3 }, (_, index) => `card-${index}`);
+
+			render(
+				<>
+					{testIds.map((testId) => (
+						<Harness key={testId} testId={testId} />
+					))}
+				</>,
+			);
+
+			report(...testIds.map((testId) => ({ testId, isIntersecting: true })));
+
+			const delays = getDelays(testIds);
+
+			expect(delays[SCROLL_REVEAL_MAX_STAGGER_STEPS]).toBe(SCROLL_REVEAL_MAX_STAGGER_STEPS * SCROLL_REVEAL_STAGGER_MS);
+			expect(Math.max(...delays)).toBe(SCROLL_REVEAL_MAX_STAGGER_STEPS * SCROLL_REVEAL_STAGGER_MS);
 		});
 	});
 

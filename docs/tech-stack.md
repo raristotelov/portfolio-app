@@ -6,7 +6,7 @@
 - **Language:** TypeScript, strict mode.
 - **Styling:** SASS modules, colocated with components. Global tokens and base styles in `src/styles/`.
 - **Fonts:** Sora and JetBrains Mono via `next/font/google`.
-- **Icons:** `react-icons`; skill logos are local SVGs in `public/skills/`.
+- **Icons:** `react-icons`; skill and company logos are SVG files in `src/assets/`, statically imported so builds serve them with hashed, long-cached URLs.
 - **Analytics:** PostHog (`posthog-js`), production only, enabled when `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` are set.
 - **Email:** Resend, sent from the `/api/contact` route; template rendered with `react-dom/server`.
 - **Testing:** Jest + React Testing Library, colocated with components; jsdom and node projects.
@@ -18,6 +18,7 @@
 ```
 src/
 ├── app/          # layout, page, providers, icons, api/contact
+├── assets/       # statically imported SVGs (experience logos, skill icons)
 ├── components/
 │   ├── features/ # page sections, Navbar, Footer
 │   └── ui/       # shared primitives
@@ -37,4 +38,4 @@ src/
 - **No database / Supabase** — one API route, no persistence.
 - **No Cypress** — no flows complex enough to need e2e.
 - **Unit tests only for components with behaviour** — presentational components have none.
-- **`data/` and `emails/` folders** — not in the default layout.
+- **`assets/`, `data/` and `emails/` folders** — not in the default layout.

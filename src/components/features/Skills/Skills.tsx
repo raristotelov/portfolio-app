@@ -1,3 +1,4 @@
+import Reveal from "@/components/ui/Reveal";
 import { skills } from "@/data/skills";
 import SkillCard from "./SkillCard";
 import styles from "./Skills.module.scss";
@@ -12,7 +13,9 @@ export default function Skills() {
 
 				<div className={styles.grid}>
 					{skills.map((skill) => (
-						<SkillCard key={skill.name} {...skill} />
+						<Reveal key={skill.name}>
+							<SkillCard {...skill} />
+						</Reveal>
 					))}
 				</div>
 			</div>

@@ -51,7 +51,7 @@ describe("ExperienceCard", () => {
 		it("renders the logo files from the data", () => {
 			const { container } = render(<ExperienceCard entry={entry} />);
 
-			const expectedPaths = [entry.logo.lightSrc, entry.logo.darkSrc].filter((src): src is string => Boolean(src));
+			const expectedPaths = [entry.logo.light, entry.logo.dark].filter((logo) => logo !== undefined).map((logo) => logo.src);
 
 			expect(getImagePaths(container)).toEqual(expectedPaths);
 		});
@@ -74,7 +74,7 @@ describe("ExperienceCard", () => {
 	});
 
 	it("renders both a light and a dark logo for entries that have a dark logo", () => {
-		const entryWithDarkLogo = experience.find((entry) => entry.logo.darkSrc);
+		const entryWithDarkLogo = experience.find((entry) => entry.logo.dark);
 
 		if (!entryWithDarkLogo) {
 			throw new Error("No entry with a dark logo in the data");
@@ -86,7 +86,7 @@ describe("ExperienceCard", () => {
 	});
 
 	it("renders a single logo for entries without a dark logo", () => {
-		const entryWithoutDarkLogo = experience.find((entry) => !entry.logo.darkSrc);
+		const entryWithoutDarkLogo = experience.find((entry) => !entry.logo.dark);
 
 		if (!entryWithoutDarkLogo) {
 			throw new Error("No entry without a dark logo in the data");
@@ -95,11 +95,5 @@ describe("ExperienceCard", () => {
 		const { container } = render(<ExperienceCard entry={entryWithoutDarkLogo} />);
 
 		expect(container.querySelectorAll("img")).toHaveLength(1);
-	});
-
-	it("leaves the card idle when scroll reveal is unavailable", () => {
-		const { container } = render(<ExperienceCard entry={experience[0]} />);
-
-		expect(container.querySelector("article")).toHaveAttribute("data-reveal", "idle");
 	});
 });

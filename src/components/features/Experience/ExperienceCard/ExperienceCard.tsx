@@ -1,8 +1,5 @@
-"use client";
-
 import Image from "next/image";
 import { EXPERIENCE_NEW_TAB_HINT_ID } from "@/constants/experience";
-import { useRevealOnScroll } from "@/hooks/useRevealOnScroll";
 import type { Experience } from "@/types/experience";
 import ExperienceBullet from "./ExperienceBullet";
 import ExperienceProjectItem from "./ExperienceProjectItem";
@@ -13,19 +10,13 @@ interface ExperienceCardProps {
 }
 
 export default function ExperienceCard({ entry }: ExperienceCardProps) {
-	const { ref, status, revealDelayMs } = useRevealOnScroll<HTMLElement>();
 	const { logo } = entry;
 	const baseLogoClasses = [styles.logo, logo.tall ? styles.logoTall : null];
-	const lightLogoClassName = [...baseLogoClasses, logo.darkSrc ? styles.logoLight : null].filter(Boolean).join(" ");
+	const lightLogoClassName = [...baseLogoClasses, logo.dark ? styles.logoLight : null].filter(Boolean).join(" ");
 	const darkLogoClassName = [...baseLogoClasses, styles.logoDark].filter(Boolean).join(" ");
 
 	return (
-		<article
-			ref={ref}
-			className={styles.card}
-			data-reveal={status}
-			style={revealDelayMs > 0 ? { animationDelay: `${revealDelayMs}ms` } : undefined}
-		>
+		<article className={styles.card}>
 			<div className={styles.heading}>
 				<div className={styles.top}>
 					<h3 className={styles.company}>
@@ -37,25 +28,9 @@ export default function ExperienceCard({ entry }: ExperienceCardProps) {
 							aria-describedby={EXPERIENCE_NEW_TAB_HINT_ID}
 							className={styles.companyLink}
 						>
-							<Image
-								src={logo.lightSrc}
-								alt=""
-								width={logo.width}
-								height={logo.height}
-								loading="eager"
-								className={lightLogoClassName}
-							/>
+							<Image src={logo.light} alt="" loading="eager" className={lightLogoClassName} />
 
-							{logo.darkSrc ? (
-								<Image
-									src={logo.darkSrc}
-									alt=""
-									width={logo.width}
-									height={logo.height}
-									loading="eager"
-									className={darkLogoClassName}
-								/>
-							) : null}
+							{logo.dark ? <Image src={logo.dark} alt="" loading="eager" className={darkLogoClassName} /> : null}
 						</a>
 					</h3>
 
