@@ -1,6 +1,7 @@
 @use "../../../../styles/mixins" as *;
 
 .card {
+	height: 100%;
 	background: var(--surface);
 	border-radius: 14px;
 	padding: 28px 24px;

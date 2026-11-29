@@ -31,7 +31,7 @@ Single-page portfolio; navigation scrolls between section anchors.
 
 ## Notes
 
-- Experience cards fade up as they scroll into view; they start visible, so they show without JS.
+- Experience and Skills cards fade up as they scroll into view (`Reveal`); cards partly visible on load fade up right after the page loads. A head script hides them before paint only when `IntersectionObserver` exists; if the app hasn't started within 3s (JS blocked or failed), it unhides them. Always visible without JS, with reduced motion, and when printing.
 - Reduced motion (`prefers-reduced-motion: reduce`): no fades, lifts, scaling, smooth scrolling or menu slide; content shows immediately.
 - Anchor jumps stop below the fixed navbar (`scroll-padding-top: var(--navbar-height)`).
 

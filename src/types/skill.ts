@@ -1,8 +1,9 @@
+import type { StaticImageData } from "next/image";
 import type { ComponentType, SVGProps } from "react";
 
 export interface SkillImageIcon {
 	kind: "image";
-	src: string;
+	src: StaticImageData;
 }
 
 export interface SkillInlineIcon {

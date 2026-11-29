@@ -1,13 +1,13 @@
+import type { StaticImageData } from "next/image";
+
 export interface ExperienceProject {
 	title: string;
 	description: string;
 }
 
 export interface ExperienceLogo {
-	lightSrc: string;
-	darkSrc?: string;
-	width: number;
-	height: number;
+	light: StaticImageData;
+	dark?: StaticImageData;
 	tall?: boolean;
 }
 

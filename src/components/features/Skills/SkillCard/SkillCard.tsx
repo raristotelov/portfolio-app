@@ -7,7 +7,7 @@ export default function SkillCard({ name, icon }: Skill) {
 		<div className={styles.card}>
 			<div className={styles.icon}>
 				{icon.kind === "image" ? (
-					<Image src={icon.src} alt={name} width={40} height={40} />
+					<Image src={icon.src} alt={name} width={40} height={40} loading="eager" />
 				) : (
 					<icon.Component role="img" aria-label={name} width={40} height={40} />
 				)}

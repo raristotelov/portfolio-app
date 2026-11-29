@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Sora, JetBrains_Mono } from "next/font/google";
 import { themeInitScript } from "@/lib/themeInitScript";
+import { scrollRevealInitScript } from "@/lib/scrollRevealInitScript";
 import { PHProvider } from "./providers";
 import "@/styles/main.scss";
 
@@ -30,6 +31,8 @@ export default function RootLayout({
 		<html lang="en" className={`${sora.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+
+				<script dangerouslySetInnerHTML={{ __html: scrollRevealInitScript }} />
 			</head>
 
 			<body>

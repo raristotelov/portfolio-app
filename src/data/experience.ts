@@ -1,10 +1,15 @@
+import dcbyteLogo from "@/assets/experience/dcbyte.svg";
+import devteambgDarkLogo from "@/assets/experience/devteambg-dark.svg";
+import devteambgLightLogo from "@/assets/experience/devteambg-light.svg";
+import teacodeDarkLogo from "@/assets/experience/teacode-dark.svg";
+import teacodeLightLogo from "@/assets/experience/teacode-light.svg";
 import type { Experience } from "@/types/experience";
 
 export const experience: Experience[] = [
 	{
 		company: "TeaCode",
 		url: "https://www.teacode.io/",
-		logo: { lightSrc: "/experience/teacode-light.svg", darkSrc: "/experience/teacode-dark.svg", width: 114, height: 30 },
+		logo: { light: teacodeLightLogo, dark: teacodeDarkLogo },
 		dates: "Nov 2025 — Present",
 		duration: "1 yr",
 		role: "Freelance Full-Stack Developer",
@@ -29,7 +34,7 @@ export const experience: Experience[] = [
 	{
 		company: "DevTeamBG",
 		url: "https://www.devteam.bg",
-		logo: { lightSrc: "/experience/devteambg-light.svg", darkSrc: "/experience/devteambg-dark.svg", width: 792, height: 271, tall: true },
+		logo: { light: devteambgLightLogo, dark: devteambgDarkLogo, tall: true },
 		dates: "Apr 2025 — Oct 2025",
 		duration: "6 mos",
 		role: "Full-Stack Developer",
@@ -42,7 +47,7 @@ export const experience: Experience[] = [
 	{
 		company: "DC Byte",
 		url: "https://www.dcbyte.com/",
-		logo: { lightSrc: "/experience/dcbyte.svg", width: 317, height: 94 },
+		logo: { light: dcbyteLogo },
 		dates: "Apr 2021 — Apr 2025",
 		duration: "4 yrs",
 		role: "Full-Stack Web Developer",
