@@ -145,6 +145,7 @@ $avatar-hover-scale: 1.05;
 	display: flex;
 	align-items: flex-start;
 	gap: 12px;
+	min-height: var(--testimonial-author-height, auto);
 	margin-top: auto;
 	padding-top: 14px;
 	border-top: 1px solid var(--border-subtle);

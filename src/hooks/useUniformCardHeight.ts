@@ -1,6 +1,8 @@
 import { useLayoutEffect, type RefObject } from "react";
 import {
 	ABSOLUTE_POSITION,
+	TESTIMONIAL_AUTHOR_HEIGHT_PROPERTY,
+	TESTIMONIAL_AUTHOR_SELECTOR,
 	TESTIMONIAL_CARD_HEIGHT_PROPERTY,
 	TESTIMONIAL_CARD_OPEN_ATTRIBUTE,
 	TESTIMONIAL_CARD_OPEN_SELECTOR,
@@ -19,6 +21,15 @@ function measureNaturalHeight(card: HTMLElement) {
 	return content + gaps + chrome;
 }
 
+function measureAuthorNaturalHeight(author: HTMLElement) {
+	const style = window.getComputedStyle(author);
+	const content = getTallestHeight(Array.from(author.children).map((child) => child.getBoundingClientRect().height));
+	const chrome =
+		parsePixels(style.paddingTop) + parsePixels(style.paddingBottom) + parsePixels(style.borderTopWidth) + parsePixels(style.borderBottomWidth);
+
+	return content + chrome;
+}
+
 export function useUniformCardHeight(containerRef: RefObject<HTMLElement | null>) {
 	useLayoutEffect(() => {
 		const container = containerRef.current;
@@ -29,11 +40,20 @@ export function useUniformCardHeight(containerRef: RefObject<HTMLElement | null>
 		}
 
 		const cards = Array.from(firstSet.querySelectorAll<HTMLElement>(TESTIMONIAL_CARD_SELECTOR));
+		const authors = cards.flatMap((card) => {
+			const author = card.querySelector<HTMLElement>(TESTIMONIAL_AUTHOR_SELECTOR);
+
+			return author ? [author] : [];
+		});
 
 		const measure = () => {
 			if (container.querySelector(TESTIMONIAL_CARD_OPEN_SELECTOR)) {
 				return;
 			}
+
+			const tallestAuthor = getTallestHeight(authors.map(measureAuthorNaturalHeight));
+
+			container.style.setProperty(TESTIMONIAL_AUTHOR_HEIGHT_PROPERTY, `${tallestAuthor}px`);
 
 			const tallest = getTallestHeight(cards.map(measureNaturalHeight));
 

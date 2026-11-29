@@ -2,8 +2,7 @@
 
 $card-gap: 20px;
 $scroll-row-gutter: 24px;
-$edge-fade-start: 8%;
-$edge-fade-end: 92%;
+$edge-fade-width: 8%;
 
 @keyframes testimonialsScroll {
 	from {
@@ -22,9 +21,27 @@ $edge-fade-end: 92%;
 	margin-inline: auto;
 	overflow-x: clip;
 	padding: 8px 0 20px;
-	mask-image: linear-gradient(to right, transparent, black $edge-fade-start, black $edge-fade-end, transparent);
-	mask-repeat: repeat-y;
-	mask-clip: no-clip;
+
+	&::before,
+	&::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		z-index: 1;
+		width: $edge-fade-width;
+		pointer-events: none;
+	}
+
+	&::before {
+		left: 0;
+		background: linear-gradient(to right, var(--surface), transparent);
+	}
+
+	&::after {
+		right: 0;
+		background: linear-gradient(to left, var(--surface), transparent);
+	}
 }
 
 .track {
@@ -64,8 +81,9 @@ $edge-fade-end: 92%;
 		animation-play-state: paused;
 	}
 
-	.marquee:has(:focus-visible) {
-		mask-image: none;
+	.marquee:has(:focus-visible)::before,
+	.marquee:has(:focus-visible)::after {
+		display: none;
 	}
 
 	@media (hover: hover) {
@@ -80,7 +98,11 @@ $edge-fade-end: 92%;
 		overflow-x: auto;
 		scroll-snap-type: x mandatory;
 		scroll-padding-inline: $scroll-row-gutter;
-		mask-image: none;
+
+		&::before,
+		&::after {
+			display: none;
+		}
 	}
 
 	.set {

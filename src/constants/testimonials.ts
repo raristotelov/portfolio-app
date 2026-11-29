@@ -17,7 +17,7 @@ export const MOUSE_POINTER_TYPE = "mouse";
 export const PRIMARY_MOUSE_BUTTON = 0;
 
 export const DRAG_THRESHOLD_PX = 8;
-export const MOVE_RESUME_DELAY_MS = 1500;
+export const MOVE_RESUME_DELAY_MS = 500;
 export const WHEEL_DELTA_MODE_LINE = 1;
 export const WHEEL_LINE_HEIGHT_PX = 16;
 
@@ -29,6 +29,8 @@ export const TESTIMONIAL_CARD_SELECTOR = "article";
 export const TESTIMONIAL_CARD_OPEN_ATTRIBUTE = "data-open";
 export const TESTIMONIAL_CARD_OPEN_SELECTOR = "[data-open='true']";
 export const TESTIMONIAL_CARD_HEIGHT_PROPERTY = "--testimonial-card-height";
+export const TESTIMONIAL_AUTHOR_SELECTOR = ":scope > a";
+export const TESTIMONIAL_AUTHOR_HEIGHT_PROPERTY = "--testimonial-author-height";
 export const ABSOLUTE_POSITION = "absolute";
 export const EDGE_FADE_SHARE = 0.08;
 export const FOCUS_VISIBLE_SELECTOR = ":focus-visible";
