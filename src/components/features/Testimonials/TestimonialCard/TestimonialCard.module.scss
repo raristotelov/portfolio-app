@@ -1,0 +1,235 @@
+@use "../../../../styles/mixins" as *;
+
+$card-width: 420px;
+$card-width-mobile: 320px;
+$card-height: 340px;
+$card-height-mobile: 300px;
+$card-viewport-gutter: 48px;
+$quote-font-size: 14px;
+$quote-line-height: 1.6;
+$quote-lines: 6;
+$quote-lines-mobile: 5;
+$expanded-shadow-accent-share: 8%;
+$expanded-border-accent-share: 20%;
+$avatar-hover-scale: 1.05;
+
+.slot {
+	--card-min-height: #{$card-height};
+	--card-height: max(var(--card-min-height), var(--testimonial-card-height, 0px));
+	position: relative;
+	width: $card-width;
+	height: var(--card-height);
+
+	@include mobile {
+		--card-min-height: #{$card-height-mobile};
+		width: min(#{$card-width-mobile}, calc(100vw - #{$card-viewport-gutter}));
+	}
+
+	@include reduced-motion {
+		height: auto;
+	}
+}
+
+.card {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	width: 100%;
+	min-height: var(--card-height);
+	padding: 24px 28px;
+	background: var(--surface);
+	border: 1px solid var(--border-subtle);
+	border-radius: 16px;
+
+	@include card-hover-lift;
+
+	@include mobile {
+		padding: 24px;
+	}
+
+	@include reduced-motion {
+		position: static;
+	}
+}
+
+.cardExpanded {
+	z-index: 1;
+	border-color: color-mix(in srgb, var(--accent) $expanded-border-accent-share, transparent);
+	box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) $expanded-shadow-accent-share, transparent);
+
+	&:hover {
+		border-color: color-mix(in srgb, var(--accent) $expanded-border-accent-share, transparent);
+		box-shadow: 0 12px 32px color-mix(in srgb, var(--accent) $expanded-shadow-accent-share, transparent);
+	}
+}
+
+.quoteMark {
+	position: absolute;
+	top: 18px;
+	right: 22px;
+	font-family: var(--font-sans);
+	font-size: 44px;
+	font-weight: 800;
+	line-height: 0.7;
+	color: var(--accent);
+	opacity: 0.35;
+	pointer-events: none;
+	user-select: none;
+}
+
+.quoteWrap {
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	overflow: hidden;
+}
+
+.quote {
+	padding-right: 40px;
+	font-family: var(--font-sans);
+	font-size: $quote-font-size;
+	font-weight: 300;
+	line-height: $quote-line-height;
+	color: var(--text-strong);
+	white-space: pre-line;
+	display: -webkit-box;
+	-webkit-line-clamp: $quote-lines;
+	line-clamp: $quote-lines;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+
+	@include motion-allowed {
+		transition: height 0.3s ease;
+	}
+
+	@include mobile {
+		-webkit-line-clamp: $quote-lines-mobile;
+		line-clamp: $quote-lines-mobile;
+	}
+}
+
+.quoteClamped {
+	height: $quote-lines * $quote-font-size * $quote-line-height;
+
+	@include mobile {
+		height: $quote-lines-mobile * $quote-font-size * $quote-line-height;
+	}
+}
+
+.quoteExpanded {
+	display: block;
+	-webkit-line-clamp: unset;
+	line-clamp: unset;
+}
+
+.readMore {
+	align-self: flex-start;
+	font-family: var(--font-sans);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: normal;
+	color: var(--accent);
+	text-align: left;
+	transition: opacity 0.2s ease;
+
+	&:hover {
+		opacity: 0.7;
+	}
+}
+
+.author {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin-top: auto;
+	padding-top: 14px;
+	border-top: 1px solid var(--border-subtle);
+
+	@include motion-allowed {
+		&:hover .avatar {
+			transform: scale($avatar-hover-scale);
+		}
+	}
+
+	&:hover .name {
+		color: var(--accent);
+	}
+
+	&:hover .source {
+		opacity: 1;
+	}
+}
+
+.avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--accent-lighter);
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: normal;
+	color: var(--accent);
+	overflow: hidden;
+	transition: transform 0.2s ease;
+}
+
+.avatarPhoto {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 1;
+	min-width: 0;
+}
+
+.name,
+.role,
+.meta {
+	display: block;
+	overflow-wrap: anywhere;
+	font-family: var(--font-sans);
+	line-height: normal;
+}
+
+.name {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text-primary);
+	transition: color 0.2s ease;
+}
+
+.role {
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--text-strong);
+}
+
+.meta {
+	margin-top: 4px;
+	font-size: 11px;
+	font-weight: 400;
+	color: var(--text-secondary);
+}
+
+.source {
+	display: flex;
+	flex-shrink: 0;
+	padding-top: 2px;
+	opacity: 0.7;
+	transition: opacity 0.2s ease;
+}

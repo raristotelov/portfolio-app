@@ -1,0 +1,97 @@
+@use "../../../../styles/mixins" as *;
+
+$card-gap: 20px;
+$scroll-row-gutter: 24px;
+$edge-fade-start: 8%;
+$edge-fade-end: 92%;
+
+@keyframes testimonialsScroll {
+	from {
+		transform: translate3d(0, 0, 0);
+	}
+
+	to {
+		transform: translate3d(-50%, 0, 0);
+	}
+}
+
+.marquee {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin-inline: auto;
+	overflow-x: clip;
+	padding: 8px 0 20px;
+	mask-image: linear-gradient(to right, transparent, black $edge-fade-start, black $edge-fade-end, transparent);
+	mask-repeat: repeat-y;
+	mask-clip: no-clip;
+}
+
+.track {
+	display: flex;
+	align-items: flex-start;
+	width: max-content;
+}
+
+.set {
+	display: flex;
+	align-items: flex-start;
+	gap: $card-gap;
+	padding-right: $card-gap;
+}
+
+.item {
+	flex: 0 0 auto;
+}
+
+@include motion-allowed {
+	.marquee {
+		touch-action: pan-y;
+		cursor: grab;
+	}
+
+	.marquee[data-dragging="true"] {
+		cursor: grabbing;
+		user-select: none;
+	}
+
+	.track {
+		animation: testimonialsScroll linear infinite;
+	}
+
+	.marquee[data-paused="true"] .track,
+	.marquee:has(:focus-visible) .track {
+		animation-play-state: paused;
+	}
+
+	.marquee:has(:focus-visible) {
+		mask-image: none;
+	}
+
+	@media (hover: hover) {
+		.marquee:hover .track {
+			animation-play-state: paused;
+		}
+	}
+}
+
+@include reduced-motion {
+	.marquee {
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: $scroll-row-gutter;
+		mask-image: none;
+	}
+
+	.set {
+		padding-inline: $scroll-row-gutter;
+	}
+
+	.setCopy {
+		display: none;
+	}
+
+	.item {
+		scroll-snap-align: start;
+	}
+}
