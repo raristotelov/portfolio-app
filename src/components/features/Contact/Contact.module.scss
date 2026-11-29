@@ -2,7 +2,7 @@
 
 .section {
 	padding: 80px 64px;
-	background: var(--surface);
+	background: var(--surface-muted);
 	border-top: 1px solid var(--border-subtle);
 
 	@include below-desktop {
@@ -46,7 +46,7 @@
 }
 
 .card {
-	background: var(--surface-muted);
+	background: var(--surface);
 	border-radius: 16px;
 	padding: 32px 24px;
 	text-align: center;

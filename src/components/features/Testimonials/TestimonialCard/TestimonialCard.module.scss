@@ -95,6 +95,7 @@ $avatar-hover-scale: 1.05;
 	font-weight: 300;
 	line-height: $quote-line-height;
 	color: var(--text-strong);
+	white-space: pre-line;
 	display: -webkit-box;
 	-webkit-line-clamp: $quote-lines;
 	line-clamp: $quote-lines;
@@ -176,7 +177,15 @@ $avatar-hover-scale: 1.05;
 	font-weight: 600;
 	line-height: normal;
 	color: var(--accent);
+	overflow: hidden;
 	transition: transform 0.2s ease;
+}
+
+.avatarPhoto {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 
 .info {

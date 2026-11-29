@@ -2,6 +2,7 @@ import { useId } from "react";
 import Image from "next/image";
 import linkedinIcon from "@/assets/testimonials/linkedin.svg";
 import {
+	AVATAR_SIZE_PX,
 	NON_FOCUSABLE_TAB_INDEX,
 	TESTIMONIAL_READ_MORE_LABEL,
 	TESTIMONIAL_SHOW_LESS_LABEL,
@@ -30,7 +31,7 @@ export default function TestimonialCard({
 	onCollapseEnd,
 	isDecorative = false,
 }: TestimonialCardProps) {
-	const { quote, name, role, date, relationship, initials, linkedin } = testimonial;
+	const { quote, name, role, date, relationship, initials, photo, linkedin } = testimonial;
 	const quoteId = useId();
 	const roleId = useId();
 	const metaId = useId();
@@ -78,7 +79,11 @@ export default function TestimonialCard({
 					className={styles.author}
 				>
 					<span className={styles.avatar} aria-hidden="true">
-						{initials}
+						{photo ? (
+							<Image src={photo} alt="" width={AVATAR_SIZE_PX} height={AVATAR_SIZE_PX} loading="eager" className={styles.avatarPhoto} />
+						) : (
+							initials
+						)}
 					</span>
 
 					<span className={styles.info}>

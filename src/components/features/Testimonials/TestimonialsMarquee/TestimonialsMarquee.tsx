@@ -1,7 +1,13 @@
 "use client";
 
 import { useCallback, useState, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
-import { MOUSE_POINTER_TYPE, TESTIMONIALS_INTERACTIVE_SELECTOR, TESTIMONIALS_SECONDS_PER_CARD } from "@/constants/testimonials";
+import {
+	MOUSE_POINTER_TYPE,
+	TESTIMONIAL_CARD_GAP_PX,
+	TESTIMONIAL_CARD_WIDTH_PX,
+	TESTIMONIALS_INTERACTIVE_SELECTOR,
+	TESTIMONIALS_SECONDS_PER_CARD,
+} from "@/constants/testimonials";
 import type { Testimonial } from "@/types/testimonial";
 import TestimonialCard from "../TestimonialCard";
 import styles from "./TestimonialsMarquee.module.scss";
@@ -16,6 +22,7 @@ export default function TestimonialsMarquee({ testimonials }: TestimonialsMarque
 	const [collapsingIds, setCollapsingIds] = useState<string[]>([]);
 	const isPaused = isTapPaused || expandedIds.length > 0;
 	const scrollDuration = `${testimonials.length * TESTIMONIALS_SECONDS_PER_CARD}s`;
+	const oneSetWidth = `${testimonials.length * (TESTIMONIAL_CARD_WIDTH_PX + TESTIMONIAL_CARD_GAP_PX)}px`;
 
 	const finishCollapse = useCallback((id: string) => {
 		setCollapsingIds((current) => current.filter((collapsingId) => collapsingId !== id));
@@ -78,7 +85,7 @@ export default function TestimonialsMarquee({ testimonials }: TestimonialsMarque
 	}
 
 	return (
-		<div className={styles.marquee} data-paused={isPaused} onClick={handleStripClick} onBlur={handleBlur}>
+		<div className={styles.marquee} style={{ maxWidth: oneSetWidth }} data-paused={isPaused} onClick={handleStripClick} onBlur={handleBlur}>
 			<div className={styles.track} style={{ animationDuration: scrollDuration }}>
 				<ul className={styles.set}>
 					{testimonials.map((testimonial) => (

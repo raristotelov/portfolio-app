@@ -19,6 +19,7 @@ $edge-fade-end: 92%;
 	position: relative;
 	z-index: 1;
 	width: 100%;
+	margin-inline: auto;
 	overflow-x: clip;
 	padding: 8px 0 20px;
 	mask-image: linear-gradient(to right, transparent, black $edge-fade-start, black $edge-fade-end, transparent);
