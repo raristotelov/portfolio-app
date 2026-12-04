@@ -5,6 +5,9 @@ $media-aspect-ratio: list.slash(16, 9);
 $description-lines: 3;
 $thumb-width: 120px;
 $thumb-height: 68px;
+$thumbs-padding-block: 12px;
+$thumbs-height: $thumb-height + 2 * $thumbs-padding-block;
+$media-height: calc(100cqw * 9 / 16);
 $thumb-inactive-opacity: 0.55;
 $icon-size: 18px;
 $close-size: 36px;
@@ -12,6 +15,7 @@ $close-inset: 12px;
 $counter-backdrop-share: 60%;
 
 .popup {
+	container-type: inline-size;
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -60,7 +64,7 @@ $counter-backdrop-share: 60%;
 	flex: none;
 	display: flex;
 	gap: 10px;
-	padding: 12px 40px;
+	padding: $thumbs-padding-block 40px;
 	overflow-x: auto;
 	scrollbar-width: none;
 
@@ -211,10 +215,16 @@ $counter-backdrop-share: 60%;
 	justify-content: space-between;
 	gap: 20px;
 	min-height: 100%;
+	max-height: calc(100% + #{$media-height});
 	padding: 40px;
+	overflow-y: auto;
 	background: var(--surface);
 	border-top: 1px solid var(--border-subtle);
 	box-shadow: var(--shadow-card);
+
+	.popup[data-has-gallery="true"] & {
+		max-height: calc(100% + #{$media-height} + #{$thumbs-height});
+	}
 }
 
 .panelContent {

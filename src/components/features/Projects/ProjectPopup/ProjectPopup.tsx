@@ -50,7 +50,7 @@ export default function ProjectPopup({ project, titleId, onClose }: ProjectPopup
 	}, [isPanelOpen]);
 
 	return (
-		<div className={styles.popup}>
+		<div className={styles.popup} data-has-gallery={hasGallery}>
 			<div className={styles.media}>
 				{project.screenshots.map((screenshot, index) => (
 					<Image

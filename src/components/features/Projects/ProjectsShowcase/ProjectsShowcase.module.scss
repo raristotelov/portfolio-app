@@ -5,7 +5,9 @@ $side-gutter-below-desktop: 32px;
 $header-gap: 40px;
 $control-size: 40px;
 $control-gap: 24px;
+$screen-edge-gap: 24px;
 $card-width: 390px;
+$visible-cards: 3;
 $card-width-single: 600px;
 $card-width-below-desktop: 420px;
 $gap: 15px;
@@ -63,6 +65,7 @@ $track-padding-bottom-below-desktop: 28px;
 		justify-content: center;
 		align-items: center;
 		column-gap: $control-gap;
+		padding-inline: $screen-edge-gap;
 	}
 }
 
@@ -112,7 +115,7 @@ $track-padding-bottom-below-desktop: 28px;
 }
 
 .item {
-	flex: 0 0 $card-width;
+	flex: 0 0 min(#{$card-width}, calc((100% - #{($visible-cards - 1) * $gap}) / #{$visible-cards}));
 	scroll-snap-align: start;
 
 	.track[data-count="1"] & {
