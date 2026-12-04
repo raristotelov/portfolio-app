@@ -1,0 +1,45 @@
+export const PROJECTS_TITLE = "Projects";
+
+export const PROJECT_SCROLL_EDGE_TOLERANCE_PX = 2;
+export const PROJECT_SCROLL_SETTLE_FRAMES = 5;
+export const PROJECT_SCROLL_SETTLED_TOLERANCE_PX = 0.5;
+export const PROJECT_CARD_STACK_LIMIT = 3;
+export const PROJECT_POPUP_STACK_LIMIT = 4;
+
+export const PROJECTS_STRIP_PREVIOUS_LABEL = "Previous projects";
+export const PROJECTS_STRIP_NEXT_LABEL = "Next projects";
+export const PROJECT_CLOSE_LABEL = "Close project";
+export const PROJECT_PREVIOUS_LABEL = "Previous project";
+export const PROJECT_NEXT_LABEL = "Next project";
+export const PROJECT_MORE_DETAILS_LABEL = "More details";
+export const PROJECT_HIDE_DETAILS_LABEL = "Hide details";
+export const PROJECT_DIALOG_TITLE_ID = "project-dialog-title";
+export const PROJECTS_NEW_TAB_HINT_ID = "projects-new-tab-hint";
+export const PROJECTS_NEW_TAB_HINT = "Opens in a new tab";
+
+export const PROJECT_LINK_LABELS = {
+	live: "Live site",
+	code: "Source code",
+	figma: "Design file",
+} as const;
+
+export const PROJECT_ZOOM_TRANSITION = {
+	duration: 0.6,
+	ease: [0.22, 1, 0.36, 1],
+} as const;
+
+export const PROJECT_BACKDROP_FADE = { duration: 0.3 } as const;
+export const PROJECT_CONTROLS_FADE_IN = { duration: 0.2, delay: 0.3 } as const;
+export const PROJECT_CARD_HANDOVER_DURATION = 0.15;
+export const PROJECT_CARD_HANDOVER_DELAY = PROJECT_ZOOM_TRANSITION.duration - PROJECT_CARD_HANDOVER_DURATION;
+export const PROJECT_DESCRIPTION_PANEL_SLIDE = { duration: 0.35, ease: [0.22, 1, 0.36, 1] } as const;
+
+export const PROJECT_POPUP_MAX_WIDTH_PX = 720;
+export const PROJECT_POPUP_VIEWPORT_WIDTH_SHARE = 0.84;
+
+export const PROJECT_SLOT_ATTRIBUTE = "data-project-slot";
+export const DIALOG_FOCUSABLE_SELECTOR = "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])";
+export const KEY_ESCAPE = "Escape";
+export const KEY_TAB = "Tab";
+export const KEY_ARROW_LEFT = "ArrowLeft";
+export const KEY_ARROW_RIGHT = "ArrowRight";

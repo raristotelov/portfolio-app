@@ -1,0 +1,181 @@
+@use "../../../../styles/mixins" as *;
+
+$content-max-width: 1200px;
+$side-gutter-below-desktop: 32px;
+$header-gap: 40px;
+$control-size: 40px;
+$control-gap: 24px;
+$card-width: 390px;
+$card-width-single: 600px;
+$card-width-below-desktop: 420px;
+$gap: 15px;
+$gap-below-desktop: 16px;
+$shadow-room-top: 32px;
+$shadow-room-bottom: 64px;
+$shadow-room-inline: 40px;
+$track-padding-below-desktop: 4px;
+$track-padding-top-below-desktop: 8px;
+$track-padding-bottom-below-desktop: 28px;
+
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto $header-gap;
+	text-align: center;
+
+	@include below-desktop {
+		justify-content: space-between;
+		gap: 24px;
+		max-width: $content-max-width + 2 * $side-gutter-below-desktop;
+		padding-inline: $side-gutter-below-desktop;
+		text-align: start;
+	}
+}
+
+.title {
+	font-family: var(--font-sans);
+	font-size: 36px;
+	font-weight: 800;
+	color: var(--text-primary);
+	letter-spacing: -1.5px;
+
+	@include mobile {
+		font-size: clamp(28px, 9.23vw, 36px);
+	}
+}
+
+.headerControls {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+
+	@include desktop {
+		display: none;
+	}
+}
+
+.stage {
+	@include desktop {
+		display: grid;
+		grid-template-columns: $control-size minmax(0, $content-max-width) $control-size;
+		justify-content: center;
+		align-items: center;
+		column-gap: $control-gap;
+	}
+}
+
+.sideControl {
+	position: relative;
+	z-index: 1;
+
+	@include below-desktop {
+		display: none;
+	}
+}
+
+.viewport {
+	@include below-desktop {
+		padding-inline: $side-gutter-below-desktop - $track-padding-below-desktop;
+	}
+}
+
+.track {
+	display: flex;
+	justify-content: safe center;
+	gap: $gap;
+	margin: (-$shadow-room-top) (-$shadow-room-inline) (-$shadow-room-bottom);
+	padding: $shadow-room-top $shadow-room-inline $shadow-room-bottom;
+	list-style: none;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x mandatory;
+	scroll-padding-inline: $shadow-room-inline;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	@include motion-allowed {
+		scroll-behavior: smooth;
+	}
+
+	@include below-desktop {
+		gap: $gap-below-desktop;
+		max-width: $content-max-width + 2 * $track-padding-below-desktop;
+		margin: 0 auto;
+		padding: $track-padding-top-below-desktop $track-padding-below-desktop $track-padding-bottom-below-desktop;
+		scroll-padding-inline: $track-padding-below-desktop;
+	}
+}
+
+.item {
+	flex: 0 0 $card-width;
+	scroll-snap-align: start;
+
+	.track[data-count="1"] & {
+		flex-basis: $card-width-single;
+	}
+
+	@include below-desktop {
+		&,
+		.track[data-count="1"] & {
+			flex-basis: min(#{$card-width-below-desktop}, 100%);
+		}
+	}
+
+	@include desktop {
+		@include motion-allowed {
+			transition: opacity 0.3s ease;
+		}
+
+		&[data-offscreen="true"] {
+			opacity: 0;
+			pointer-events: none;
+		}
+	}
+}
+
+.cardHolder {
+	height: 100%;
+}
+
+.control {
+	width: $control-size;
+	height: $control-size;
+	border-radius: 50%;
+	background: var(--surface);
+	border: 1px solid var(--border-subtle);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	color: var(--text-primary);
+	font-size: 18px;
+
+	@include motion-allowed {
+		transition:
+			background 0.2s ease,
+			color 0.2s ease,
+			opacity 0.2s ease;
+	}
+
+	@media (hover: hover) {
+		&:not(:disabled):hover {
+			background: var(--accent-fill);
+			color: var(--static-white);
+		}
+	}
+
+	&:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	&[data-behind-popup="true"] {
+		opacity: 0;
+		pointer-events: none;
+	}
+}

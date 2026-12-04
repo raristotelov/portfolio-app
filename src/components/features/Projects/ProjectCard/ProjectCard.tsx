@@ -1,49 +1,37 @@
 import Image from "next/image";
-import { HiExternalLink } from "react-icons/hi";
-import { FaGithub } from "react-icons/fa6";
+import { PROJECT_CARD_STACK_LIMIT } from "@/constants/projects";
 import type { Project } from "@/types/project";
 import styles from "./ProjectCard.module.scss";
 
-export default function ProjectCard({ title, description, tags, image, liveUrl, repoUrl }: Project) {
+interface ProjectCardProps {
+	project: Project;
+	onSelect: () => void;
+}
+
+export default function ProjectCard({ project, onSelect }: ProjectCardProps) {
+	const [cover] = project.screenshots;
+
 	return (
-		<div className={styles.card}>
-			<div className={styles.thumbnail}>
-				<Image src={image} alt={title} fill className={styles.image} />
+		<article className={styles.card}>
+			<button type="button" className={styles.select} aria-label={`Open ${project.name}`} onClick={onSelect} />
 
-				<div className={styles.overlay}>
-					{liveUrl && (
-						<a href={liveUrl} target="_blank" rel="noopener noreferrer" className={styles.overlayLink} aria-label={`View ${title} live`}>
-							<HiExternalLink size={18} />
-						</a>
-					)}
-
-					{repoUrl && (
-						<a
-							href={repoUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							className={styles.overlayLink}
-							aria-label={`View ${title} source`}
-						>
-							<FaGithub size={18} />
-						</a>
-					)}
-				</div>
+			<div className={styles.media}>
+				{cover ? <Image src={cover.src} alt="" fill sizes="(min-width: 1280px) 600px, 420px" className={styles.image} /> : null}
 			</div>
 
-			<div className={styles.info}>
-				<div className={styles.tags}>
-					{tags.map((tag) => (
-						<span key={tag} className={styles.tag}>
-							{tag}
-						</span>
+			<div className={styles.body}>
+				<h3 className={styles.name}>{project.name}</h3>
+
+				<p className={styles.description}>{project.description}</p>
+
+				<ul className={styles.stack}>
+					{project.stack.slice(0, PROJECT_CARD_STACK_LIMIT).map((item) => (
+						<li key={item} className={styles.chip}>
+							{item}
+						</li>
 					))}
-				</div>
-
-				<h3 className={styles.title}>{title}</h3>
-
-				<p className={styles.description}>{description}</p>
+				</ul>
 			</div>
-		</div>
+		</article>
 	);
 }
