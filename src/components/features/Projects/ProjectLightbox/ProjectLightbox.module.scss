@@ -1,0 +1,196 @@
+@use "../../../../styles/mixins" as *;
+
+$nav-size: 48px;
+$nav-gap: 24px;
+$counter-gap: 24px;
+$counter-line-height: 20px;
+$screen-edge-gap: 24px;
+$overlay-padding-block: $counter-gap + $counter-line-height + $screen-edge-gap;
+$overlay-padding-block-tablet: $counter-gap + $nav-size + $screen-edge-gap;
+$bottom-bar-padding-block: 12px;
+$bottom-bar-height: $nav-size + 2 * $bottom-bar-padding-block;
+
+@mixin overlay-padding-block {
+	padding-block: $overlay-padding-block;
+
+	@include tablet {
+		padding-block: $overlay-padding-block-tablet;
+	}
+
+	&[data-compact="true"] {
+		padding-top: $screen-edge-gap;
+	}
+}
+
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: grid;
+	place-items: safe center;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	@include overlay-padding-block;
+
+	@include mobile {
+		padding-block: 0;
+		overflow: hidden;
+
+		&[data-has-controls="true"] {
+			--lightbox-controls-height: #{$bottom-bar-height};
+		}
+	}
+}
+
+.sizerStage {
+	position: fixed;
+	inset: 0;
+	visibility: hidden;
+	pointer-events: none;
+	overflow: hidden;
+	@include overlay-padding-block;
+}
+
+.backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: 1;
+	background: var(--backdrop);
+}
+
+.frame {
+	position: relative;
+	display: grid;
+}
+
+.slide {
+	position: relative;
+	z-index: 2;
+	grid-area: 1 / 1;
+	align-self: center;
+	transform-origin: center;
+
+	&[data-shrinking="true"] {
+		z-index: 0;
+	}
+}
+
+.cardStandIn {
+	position: relative;
+	pointer-events: none;
+}
+
+.cardStandInInner {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform-origin: top left;
+}
+
+.controls {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+
+	@include below-desktop {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: $nav-gap;
+	}
+
+	@include tablet {
+		top: calc(100% + #{$counter-gap});
+		bottom: auto;
+	}
+
+	@include mobile {
+		position: fixed;
+		inset: auto 0 0;
+		height: $bottom-bar-height;
+		padding-block: $bottom-bar-padding-block;
+		background: var(--surface);
+		border-top: 1px solid var(--border-subtle);
+		pointer-events: auto;
+	}
+}
+
+.nav {
+	position: absolute;
+	pointer-events: auto;
+	top: 50%;
+	margin-top: calc($nav-size / -2);
+	width: $nav-size;
+	height: $nav-size;
+	border-radius: 50%;
+	border: 1px solid var(--border-subtle);
+	background: var(--surface);
+	color: var(--text-primary);
+	font-size: 22px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+
+	@include motion-allowed {
+		transition:
+			background 0.2s ease,
+			color 0.2s ease,
+			opacity 0.2s ease;
+	}
+
+	@media (hover: hover) {
+		&:not(:disabled):hover {
+			background: var(--accent-fill);
+			color: var(--static-white);
+		}
+	}
+
+	&:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	@include below-desktop {
+		position: static;
+		margin-top: 0;
+	}
+}
+
+.navPrevious {
+	right: calc(100% + #{$nav-gap});
+
+	@include below-desktop {
+		order: -1;
+	}
+}
+
+.navNext {
+	left: calc(100% + #{$nav-gap});
+
+	@include below-desktop {
+		order: 1;
+	}
+}
+
+.counter {
+	position: absolute;
+	top: calc(100% + #{$counter-gap});
+	left: 0;
+	right: 0;
+	text-align: center;
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: $counter-line-height;
+	color: var(--static-white);
+
+	@include below-desktop {
+		position: static;
+	}
+
+	@include mobile {
+		color: var(--text-primary);
+	}
+}

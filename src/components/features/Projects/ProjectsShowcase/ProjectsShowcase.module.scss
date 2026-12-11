@@ -1,0 +1,213 @@
+@use "../../../../styles/mixins" as *;
+
+$content-max-width: 1200px;
+$side-gutter-below-desktop: 32px;
+$header-gap: 40px;
+$header-gap-tablet: 32px;
+$header-gap-mobile: 24px;
+$bottom-controls-gap: 32px;
+$bottom-controls-gap-mobile: 24px;
+$bottom-controls-spacing: 12px;
+$card-min-width-tablet: 344px;
+$cards-per-page-tablet: 2;
+$cards-per-page-wide-tablet: 3;
+$shadow-room-inline-below-desktop: 32px;
+$control-size: 40px;
+$control-gap: 24px;
+$screen-edge-gap: 24px;
+$card-width: 390px;
+$visible-cards: 3;
+$card-width-single: 600px;
+$gap: 15px;
+$gap-below-desktop: 16px;
+$shadow-room-top: 32px;
+$shadow-room-bottom: 64px;
+$shadow-room-inline: 40px;
+
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto $header-gap;
+	text-align: center;
+
+	@include below-desktop {
+		padding-inline: $side-gutter-below-desktop;
+	}
+
+	@include tablet {
+		margin-bottom: $header-gap-tablet;
+	}
+
+	@include mobile {
+		margin-bottom: $header-gap-mobile;
+	}
+}
+
+.title {
+	font-family: var(--font-sans);
+	font-size: 36px;
+	font-weight: 800;
+	color: var(--text-primary);
+	letter-spacing: -1.5px;
+
+	@include mobile {
+		font-size: clamp(28px, 9.23vw, 36px);
+	}
+}
+
+.bottomControls {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	justify-content: center;
+	gap: $bottom-controls-spacing;
+	margin-top: $bottom-controls-gap;
+
+	@include desktop {
+		display: none;
+	}
+
+	@include mobile {
+		margin-top: $bottom-controls-gap-mobile;
+	}
+}
+
+.stage {
+	@include mobile {
+		--project-popup-layout: full-screen;
+	}
+
+	@include desktop {
+		display: grid;
+		grid-template-columns: $control-size minmax(0, $content-max-width) $control-size;
+		justify-content: center;
+		align-items: center;
+		column-gap: $control-gap;
+		padding-inline: $screen-edge-gap;
+	}
+}
+
+.sideControl {
+	position: relative;
+	z-index: 1;
+
+	@include below-desktop {
+		display: none;
+	}
+}
+
+.viewport {
+	@include below-desktop {
+		container-type: inline-size;
+		padding-inline: $side-gutter-below-desktop;
+	}
+}
+
+.track {
+	display: flex;
+	justify-content: safe center;
+	gap: $gap;
+	margin: (-$shadow-room-top) (-$shadow-room-inline) (-$shadow-room-bottom);
+	padding: $shadow-room-top $shadow-room-inline $shadow-room-bottom;
+	list-style: none;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x mandatory;
+	scroll-padding-inline: $shadow-room-inline;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	@include motion-allowed {
+		scroll-behavior: smooth;
+	}
+
+	@include below-desktop {
+		gap: $gap-below-desktop;
+		margin: (-$shadow-room-top) (-$shadow-room-inline-below-desktop) (-$shadow-room-bottom);
+		padding: $shadow-room-top $shadow-room-inline-below-desktop $shadow-room-bottom;
+		scroll-padding-inline: $shadow-room-inline-below-desktop;
+	}
+}
+
+.item {
+	flex: 0 0 min(#{$card-width}, calc((100% - #{($visible-cards - 1) * $gap}) / #{$visible-cards}));
+	scroll-snap-align: start;
+
+	.track[data-count="1"] & {
+		flex-basis: $card-width-single;
+	}
+
+	@include tablet {
+		flex-basis: calc((100% - #{($cards-per-page-tablet - 1) * $gap-below-desktop}) / #{$cards-per-page-tablet});
+
+		.track[data-count="1"] & {
+			flex-basis: min(#{$card-width-single}, 100%);
+		}
+
+		@container (min-width: #{$cards-per-page-wide-tablet * $card-min-width-tablet + ($cards-per-page-wide-tablet - 1) * $gap-below-desktop}) {
+			flex-basis: calc((100% - #{($cards-per-page-wide-tablet - 1) * $gap-below-desktop}) / #{$cards-per-page-wide-tablet});
+		}
+	}
+
+	@include mobile {
+		&,
+		.track[data-count="1"] & {
+			flex-basis: 100%;
+		}
+	}
+
+	@include motion-allowed {
+		transition: opacity 0.3s ease;
+	}
+
+	&[data-offscreen="true"] {
+		opacity: 0;
+		pointer-events: none;
+	}
+}
+
+.cardHolder {
+	height: 100%;
+}
+
+.control {
+	width: $control-size;
+	height: $control-size;
+	border-radius: 50%;
+	background: var(--surface);
+	border: 1px solid var(--border-subtle);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	color: var(--text-primary);
+	font-size: 18px;
+
+	@include motion-allowed {
+		transition:
+			background 0.2s ease,
+			color 0.2s ease,
+			opacity 0.2s ease;
+	}
+
+	@media (hover: hover) {
+		&:not(:disabled):hover {
+			background: var(--accent-fill);
+			color: var(--static-white);
+		}
+	}
+
+	&:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	&[data-behind-popup="true"] {
+		opacity: 0;
+		pointer-events: none;
+	}
+}

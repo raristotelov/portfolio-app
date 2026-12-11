@@ -5,7 +5,11 @@
 	background: var(--surface-muted);
 	border-top: 1px solid var(--border-subtle);
 
-	@include below-desktop {
+	@include tablet {
+		padding: 64px 32px;
+	}
+
+	@include mobile {
 		padding: 48px 32px;
 	}
 }
@@ -17,7 +21,15 @@
 
 .header {
 	text-align: center;
-	margin-bottom: 48px;
+	margin-bottom: 24px;
+
+	@include desktop {
+		margin-bottom: 40px;
+	}
+
+	@include tablet {
+		margin-bottom: 32px;
+	}
 }
 
 .title {
@@ -38,7 +50,15 @@
 	justify-content: center;
 	gap: 24px;
 	max-width: 640px;
-	margin: 0 auto 48px;
+	margin: 0 auto 24px;
+
+	@include desktop {
+		margin-bottom: 40px;
+	}
+
+	@include tablet {
+		margin-bottom: 32px;
+	}
 
 	@include mobile {
 		flex-direction: column;
@@ -53,7 +73,7 @@
 	border: 1px solid var(--border-subtle);
 	flex: 1 1 0;
 
-	@include card-hover-lift(null);
+	@include card-hover-lift;
 
 	@include mobile {
 		flex: 0 0 auto;
