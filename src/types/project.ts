@@ -9,6 +9,8 @@ export interface ProjectLinks {
 	figma?: string;
 }
 
+export type ProjectSwitchDirection = -1 | 0 | 1;
+
 export interface ProjectSlotRect {
 	x: number;
 	y: number;

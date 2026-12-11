@@ -6,7 +6,11 @@
 	border-top: 1px solid var(--border-subtle);
 	overflow: hidden;
 
-	@include below-desktop {
+	@include tablet {
+		padding: 64px 0;
+	}
+
+	@include mobile {
 		padding: 48px 0;
 	}
 }

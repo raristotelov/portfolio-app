@@ -3,21 +3,26 @@
 $content-max-width: 1200px;
 $side-gutter-below-desktop: 32px;
 $header-gap: 40px;
+$header-gap-tablet: 32px;
+$header-gap-mobile: 24px;
+$bottom-controls-gap: 32px;
+$bottom-controls-gap-mobile: 24px;
+$bottom-controls-spacing: 12px;
+$card-min-width-tablet: 344px;
+$cards-per-page-tablet: 2;
+$cards-per-page-wide-tablet: 3;
+$shadow-room-inline-below-desktop: 32px;
 $control-size: 40px;
 $control-gap: 24px;
 $screen-edge-gap: 24px;
 $card-width: 390px;
 $visible-cards: 3;
 $card-width-single: 600px;
-$card-width-below-desktop: 420px;
 $gap: 15px;
 $gap-below-desktop: 16px;
 $shadow-room-top: 32px;
 $shadow-room-bottom: 64px;
 $shadow-room-inline: 40px;
-$track-padding-below-desktop: 4px;
-$track-padding-top-below-desktop: 8px;
-$track-padding-bottom-below-desktop: 28px;
 
 .header {
 	display: flex;
@@ -27,11 +32,15 @@ $track-padding-bottom-below-desktop: 28px;
 	text-align: center;
 
 	@include below-desktop {
-		justify-content: space-between;
-		gap: 24px;
-		max-width: $content-max-width + 2 * $side-gutter-below-desktop;
 		padding-inline: $side-gutter-below-desktop;
-		text-align: start;
+	}
+
+	@include tablet {
+		margin-bottom: $header-gap-tablet;
+	}
+
+	@include mobile {
+		margin-bottom: $header-gap-mobile;
 	}
 }
 
@@ -47,18 +56,28 @@ $track-padding-bottom-below-desktop: 28px;
 	}
 }
 
-.headerControls {
-	flex: none;
+.bottomControls {
+	position: relative;
+	z-index: 1;
 	display: flex;
-	align-items: center;
-	gap: 12px;
+	justify-content: center;
+	gap: $bottom-controls-spacing;
+	margin-top: $bottom-controls-gap;
 
 	@include desktop {
 		display: none;
 	}
+
+	@include mobile {
+		margin-top: $bottom-controls-gap-mobile;
+	}
 }
 
 .stage {
+	@include mobile {
+		--project-popup-layout: full-screen;
+	}
+
 	@include desktop {
 		display: grid;
 		grid-template-columns: $control-size minmax(0, $content-max-width) $control-size;
@@ -80,7 +99,8 @@ $track-padding-bottom-below-desktop: 28px;
 
 .viewport {
 	@include below-desktop {
-		padding-inline: $side-gutter-below-desktop - $track-padding-below-desktop;
+		container-type: inline-size;
+		padding-inline: $side-gutter-below-desktop;
 	}
 }
 
@@ -107,10 +127,9 @@ $track-padding-bottom-below-desktop: 28px;
 
 	@include below-desktop {
 		gap: $gap-below-desktop;
-		max-width: $content-max-width + 2 * $track-padding-below-desktop;
-		margin: 0 auto;
-		padding: $track-padding-top-below-desktop $track-padding-below-desktop $track-padding-bottom-below-desktop;
-		scroll-padding-inline: $track-padding-below-desktop;
+		margin: (-$shadow-room-top) (-$shadow-room-inline-below-desktop) (-$shadow-room-bottom);
+		padding: $shadow-room-top $shadow-room-inline-below-desktop $shadow-room-bottom;
+		scroll-padding-inline: $shadow-room-inline-below-desktop;
 	}
 }
 
@@ -122,22 +141,32 @@ $track-padding-bottom-below-desktop: 28px;
 		flex-basis: $card-width-single;
 	}
 
-	@include below-desktop {
-		&,
+	@include tablet {
+		flex-basis: calc((100% - #{($cards-per-page-tablet - 1) * $gap-below-desktop}) / #{$cards-per-page-tablet});
+
 		.track[data-count="1"] & {
-			flex-basis: min(#{$card-width-below-desktop}, 100%);
+			flex-basis: min(#{$card-width-single}, 100%);
+		}
+
+		@container (min-width: #{$cards-per-page-wide-tablet * $card-min-width-tablet + ($cards-per-page-wide-tablet - 1) * $gap-below-desktop}) {
+			flex-basis: calc((100% - #{($cards-per-page-wide-tablet - 1) * $gap-below-desktop}) / #{$cards-per-page-wide-tablet});
 		}
 	}
 
-	@include desktop {
-		@include motion-allowed {
-			transition: opacity 0.3s ease;
+	@include mobile {
+		&,
+		.track[data-count="1"] & {
+			flex-basis: 100%;
 		}
+	}
 
-		&[data-offscreen="true"] {
-			opacity: 0;
-			pointer-events: none;
-		}
+	@include motion-allowed {
+		transition: opacity 0.3s ease;
+	}
+
+	&[data-offscreen="true"] {
+		opacity: 0;
+		pointer-events: none;
 	}
 }
 

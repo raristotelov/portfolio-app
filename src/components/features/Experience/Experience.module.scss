@@ -9,7 +9,11 @@ $connector-opacity: 0.35;
 	background: var(--surface);
 	border-top: 1px solid var(--border-subtle);
 
-	@include below-desktop {
+	@include tablet {
+		padding: 64px 32px;
+	}
+
+	@include mobile {
 		padding: 48px 32px;
 	}
 }
@@ -21,10 +25,14 @@ $connector-opacity: 0.35;
 
 .header {
 	text-align: center;
-	margin-bottom: 48px;
+	margin-bottom: 24px;
 
 	@include desktop {
 		margin-bottom: 40px;
+	}
+
+	@include tablet {
+		margin-bottom: 32px;
 	}
 }
 

@@ -2,14 +2,13 @@
 
 **Status:** In Development
 **Route:** `/`
-**Figma:** Home — Light: Desktop `54:66`, Tablet `45:70`, Tablet Menu Open `105:1419`, Mobile `45:218`, Mobile Menu Open `45:363`. Dark: Desktop `63:76`, Tablet `66:178`, Tablet Menu Open `105:1537`, Mobile `66:419`, Mobile Menu Open `66:482`. Contact form states (Validation Errors / Sending / Success / Failure) — Light: Desktop `77:142` `77:180` `77:210` `77:242`, Tablet `78:438` `78:476` `78:506` `78:536`, Mobile `78:976` `78:1013` `78:1042` `78:1072`; Dark: Desktop `77:278` `77:295` `77:306` `77:318`, Tablet `78:570` `78:587` `78:598` `78:610`, Mobile `78:1105` `78:1121` `78:1131` `78:1142`. Experience section (#12) — Light: Desktop `98:306`, Tablet `101:646`, Mobile `101:1190`, Mobile Menu Open `101:1247`; Dark: Desktop `100:330`, Tablet `101:703`, Mobile `101:1280`, Mobile Menu Open `101:1313`. Testimonials section (#9) — Light: Desktop `121:410`, Tablet `125:1106`, Tablet Menu Open `125:1198`, Mobile `125:2056`, Mobile Menu Open `125:2148`; Dark: Desktop `125:460`, Tablet `125:1213`, Tablet Menu Open `125:1228`, Mobile `125:2163`, Mobile Menu Open `125:2178`
+**Figma:** Home — Light: Desktop `54:66`, Tablet `45:70`, Tablet Menu Open `105:1419`, Mobile `45:218`, Mobile Menu Open `45:363`. Dark: Desktop `63:76`, Tablet `66:178`, Tablet Menu Open `105:1537`, Mobile `66:419`, Mobile Menu Open `66:482`. Contact form states (Validation Errors / Sending / Success / Failure) — Light: Desktop `77:142` `77:180` `77:210` `77:242`, Tablet `78:438` `78:476` `78:506` `78:536`, Mobile `78:976` `78:1013` `78:1042` `78:1072`; Dark: Desktop `77:278` `77:295` `77:306` `77:318`, Tablet `78:570` `78:587` `78:598` `78:610`, Mobile `78:1105` `78:1121` `78:1131` `78:1142`. Experience section (#12) — Light: Desktop `98:306`, Tablet `101:646`, Mobile `101:1190`; Dark: Desktop `100:330`, Tablet `101:703`, Mobile `101:1280`. Testimonials section (#9) — Light: Desktop `121:410`, Tablet `125:1106`, Mobile `125:2056`; Dark: Desktop `125:460`, Tablet `125:1213`, Mobile `125:2163`. Projects section (#4) — Light: Desktop `148:537`, Tablet `278:1945`, Mobile `301:3783`; Dark: Desktop `163:936`, Tablet `278:2002`, Mobile `314:3277`. Projects states (One Project / Two Projects / Popup / Popup – More Details / Popup – Short Screen) — Light: Desktop `244:1918` `244:1967` `179:6128` `179:6306` `294:1835`, Tablet `278:2072` `278:2037` `282:2815` `282:3205` `292:3616`, Mobile `301:3829` — `301:4272` `306:3777` —; Dark: Desktop `244:2016` `244:2065` `220:5783` `220:5955` `297:4589`, Tablet `278:2111` `278:2127` `282:3661` `282:4051` `297:4155`, Mobile `314:3300` — `314:3316` `314:3375` —. Components: Project Card `163:793`, Project Popup `226:2459`
 
 Single-page portfolio; navigation scrolls between section anchors.
 
 ## Components
 
-- `Navbar` → `Hero` (`#home`) → `Experience` (`#experience`) → `Skills` (`#skills`) → `Testimonials` (`#testimonials`) → `Contact` (`#contact`) → `Footer`
-- `Projects` (`#projects`) exists but is not rendered (#4).
+- `Navbar` → `Hero` (`#home`) → `Projects` (`#projects`) → `Experience` (`#experience`) → `Skills` (`#skills`) → `Testimonials` (`#testimonials`) → `Contact` (`#contact`) → `Footer`
 
 ## Fields and actions
 

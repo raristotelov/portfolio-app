@@ -32,10 +32,19 @@ export const PROJECT_BACKDROP_FADE = { duration: 0.3 } as const;
 export const PROJECT_CONTROLS_FADE_IN = { duration: 0.2, delay: 0.3 } as const;
 export const PROJECT_CARD_HANDOVER_DURATION = 0.15;
 export const PROJECT_CARD_HANDOVER_DELAY = PROJECT_ZOOM_TRANSITION.duration - PROJECT_CARD_HANDOVER_DURATION;
+export const PROJECT_SCREEN_FADE = { duration: 0.2 } as const;
+export const PROJECT_SCREEN_SLIDE = { duration: 0.3, ease: [0.22, 1, 0.36, 1] } as const;
+export const PROJECT_SWIPE_OFFSET_THRESHOLD_PX = 80;
+export const PROJECT_SWIPE_VELOCITY_THRESHOLD = 500;
+export const PROJECT_SWIPE_EDGE_ELASTIC = 0.2;
 export const PROJECT_DESCRIPTION_PANEL_SLIDE = { duration: 0.35, ease: [0.22, 1, 0.36, 1] } as const;
 
 export const PROJECT_POPUP_MAX_WIDTH_PX = 720;
-export const PROJECT_POPUP_VIEWPORT_WIDTH_SHARE = 0.84;
+export const PROJECT_POPUP_VIEWPORT_GUTTER_PX = 32;
+export const PROJECT_POPUP_MEDIA_ASPECT_RATIO = 16 / 9;
+export const PROJECT_POPUP_FIT_ATTEMPTS = 4;
+export const PROJECT_POPUP_LAYOUT_PROPERTY = "--project-popup-layout";
+export const PROJECT_POPUP_FULL_SCREEN_LAYOUT = "full-screen";
 
 export const PROJECT_SLOT_ATTRIBUTE = "data-project-slot";
 export const DIALOG_FOCUSABLE_SELECTOR = "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])";

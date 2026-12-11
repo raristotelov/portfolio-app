@@ -24,10 +24,25 @@ const GALLERY = [
 describe("ProjectPopup", () => {
 	let restoreTextMeasurement: () => void;
 
-	function renderPopup(project: Project, { metrics = UNCLAMPED_TEXT, onClose = jest.fn() }: { metrics?: TextMetrics; onClose?: () => void } = {}) {
+	interface RenderOptions {
+		metrics?: TextMetrics;
+		onClose?: () => void;
+		isCompact?: boolean;
+		alwaysShowMoreDetails?: boolean;
+	}
+
+	function renderPopup(project: Project, { metrics = UNCLAMPED_TEXT, onClose = jest.fn(), isCompact, alwaysShowMoreDetails }: RenderOptions = {}) {
 		restoreTextMeasurement = stubTextMeasurement(metrics);
 
-		return render(<ProjectPopup project={project} titleId={TITLE_ID} onClose={onClose} />);
+		return render(
+			<ProjectPopup
+				project={project}
+				titleId={TITLE_ID}
+				isCompact={isCompact}
+				alwaysShowMoreDetails={alwaysShowMoreDetails}
+				onClose={onClose}
+			/>,
+		);
 	}
 
 	function getStackChips() {
@@ -218,6 +233,49 @@ describe("ProjectPopup", () => {
 			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).toHaveAttribute("aria-expanded", "false");
 			expect(screen.queryByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL })).not.toBeInTheDocument();
 		});
+
+		it("is shown when always requested even though the description fits and the stack is within the limit", () => {
+			renderPopup(makeProject({ stack: ["One", "Two"] }), { metrics: UNCLAMPED_TEXT, alwaysShowMoreDetails: true });
+
+			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).toBeInTheDocument();
+		});
+
+		it("is not forced when always showing is explicitly turned off", () => {
+			renderPopup(makeProject({ stack: ["One", "Two"] }), { metrics: UNCLAMPED_TEXT, alwaysShowMoreDetails: false });
+
+			expect(screen.queryByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).not.toBeInTheDocument();
+		});
+	});
+
+	describe("compact mode", () => {
+		function getPopupRoot(container: HTMLElement) {
+			const root = container.firstElementChild;
+
+			if (!(root instanceof HTMLElement)) {
+				throw new Error("Popup not rendered");
+			}
+
+			return root;
+		}
+
+		it("is not compact by default", () => {
+			const { container } = renderPopup(makeProject());
+
+			expect(getPopupRoot(container)).toHaveAttribute("data-compact", "false");
+		});
+
+		it("marks the popup as compact when isCompact is set", () => {
+			const { container } = renderPopup(makeProject(), { isCompact: true });
+
+			expect(getPopupRoot(container)).toHaveAttribute("data-compact", "true");
+		});
+
+		it("keeps the content available in compact mode", () => {
+			renderPopup(makeProject({ name: "Console", description: "Native desktop assistant." }), { isCompact: true });
+
+			expect(screen.getByRole("heading", { name: "Console" })).toBeInTheDocument();
+			expect(screen.getByText("Native desktop assistant.")).toBeInTheDocument();
+		});
 	});
 
 	describe("details panel", () => {
@@ -306,6 +364,43 @@ describe("ProjectPopup", () => {
 			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
 
 			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).not.toHaveFocus();
+		});
+	});
+
+	describe("scrolling content", () => {
+		function getScrollingContent(closeButton: HTMLElement) {
+			const content = closeButton.parentElement?.firstElementChild;
+
+			if (!(content instanceof HTMLElement)) {
+				throw new Error("Scrolling content not rendered");
+			}
+
+			return content;
+		}
+
+		it("keeps the close button outside the content that scrolls", () => {
+			renderPopup(makeProject());
+			const closeButton = screen.getByRole("button", { name: PROJECT_CLOSE_LABEL });
+
+			expect(getScrollingContent(closeButton)).not.toContainElement(closeButton);
+		});
+
+		it("holds the screenshots, the details and the More details button in the scrolling content", () => {
+			renderPopup(makeProject({ name: "Console", screenshots: GALLERY }), { metrics: CLAMPED_TEXT });
+			const content = getScrollingContent(screen.getByRole("button", { name: PROJECT_CLOSE_LABEL }));
+
+			expect(content).toContainElement(screen.getByRole("heading", { name: "Console" }));
+			expect(content).toContainElement(screen.getByRole("button", { name: "Show Terminal screenshot" }));
+			expect(content).toContainElement(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
+		});
+
+		it("keeps the More details panel inside the scrolling content once opened", async () => {
+			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
+			const content = getScrollingContent(screen.getByRole("button", { name: PROJECT_CLOSE_LABEL }));
+
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
+
+			expect(content).toContainElement(screen.getByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL }));
 		});
 	});
 });

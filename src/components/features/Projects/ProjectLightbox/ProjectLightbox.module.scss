@@ -2,10 +2,25 @@
 
 $nav-size: 48px;
 $nav-gap: 24px;
-$nav-inset-below-desktop: 24px;
 $counter-gap: 24px;
 $counter-line-height: 20px;
-$overlay-padding-block: $counter-gap + $counter-line-height + 24px;
+$screen-edge-gap: 24px;
+$overlay-padding-block: $counter-gap + $counter-line-height + $screen-edge-gap;
+$overlay-padding-block-tablet: $counter-gap + $nav-size + $screen-edge-gap;
+$bottom-bar-padding-block: 12px;
+$bottom-bar-height: $nav-size + 2 * $bottom-bar-padding-block;
+
+@mixin overlay-padding-block {
+	padding-block: $overlay-padding-block;
+
+	@include tablet {
+		padding-block: $overlay-padding-block-tablet;
+	}
+
+	&[data-compact="true"] {
+		padding-top: $screen-edge-gap;
+	}
+}
 
 .overlay {
 	position: fixed;
@@ -13,9 +28,27 @@ $overlay-padding-block: $counter-gap + $counter-line-height + 24px;
 	z-index: 100;
 	display: grid;
 	place-items: safe center;
-	padding-block: $overlay-padding-block;
 	overflow-y: auto;
 	overscroll-behavior: contain;
+	@include overlay-padding-block;
+
+	@include mobile {
+		padding-block: 0;
+		overflow: hidden;
+
+		&[data-has-controls="true"] {
+			--lightbox-controls-height: #{$bottom-bar-height};
+		}
+	}
+}
+
+.sizerStage {
+	position: fixed;
+	inset: 0;
+	visibility: hidden;
+	pointer-events: none;
+	overflow: hidden;
+	@include overlay-padding-block;
 }
 
 .backdrop {
@@ -59,6 +92,28 @@ $overlay-padding-block: $counter-gap + $counter-line-height + 24px;
 	inset: 0;
 	z-index: 2;
 	pointer-events: none;
+
+	@include below-desktop {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: $nav-gap;
+	}
+
+	@include tablet {
+		top: calc(100% + #{$counter-gap});
+		bottom: auto;
+	}
+
+	@include mobile {
+		position: fixed;
+		inset: auto 0 0;
+		height: $bottom-bar-height;
+		padding-block: $bottom-bar-padding-block;
+		background: var(--surface);
+		border-top: 1px solid var(--border-subtle);
+		pointer-events: auto;
+	}
 }
 
 .nav {
@@ -98,7 +153,8 @@ $overlay-padding-block: $counter-gap + $counter-line-height + 24px;
 	}
 
 	@include below-desktop {
-		position: fixed;
+		position: static;
+		margin-top: 0;
 	}
 }
 
@@ -106,8 +162,7 @@ $overlay-padding-block: $counter-gap + $counter-line-height + 24px;
 	right: calc(100% + #{$nav-gap});
 
 	@include below-desktop {
-		right: auto;
-		left: $nav-inset-below-desktop;
+		order: -1;
 	}
 }
 
@@ -115,8 +170,7 @@ $overlay-padding-block: $counter-gap + $counter-line-height + 24px;
 	left: calc(100% + #{$nav-gap});
 
 	@include below-desktop {
-		left: auto;
-		right: $nav-inset-below-desktop;
+		order: 1;
 	}
 }
 
@@ -131,4 +185,12 @@ $overlay-padding-block: $counter-gap + $counter-line-height + 24px;
 	font-weight: 600;
 	line-height: $counter-line-height;
 	color: var(--static-white);
+
+	@include below-desktop {
+		position: static;
+	}
+
+	@include mobile {
+		color: var(--text-primary);
+	}
 }

@@ -16,13 +16,13 @@
 	@include tablet {
 		flex-wrap: wrap;
 		gap: 16px;
-		padding: 24px 32px;
+		padding: 20px 32px;
 	}
 
 	@include mobile {
 		flex-direction: column;
 		gap: 16px;
-		padding: 24px 32px;
+		padding: 20px 32px;
 		text-align: center;
 	}
 }
