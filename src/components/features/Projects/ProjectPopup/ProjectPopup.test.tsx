@@ -5,14 +5,13 @@ import {
 	PROJECT_LINK_LABELS,
 	PROJECT_PHOTO_EXPAND_LABEL,
 	PROJECT_PHOTO_NEXT_LABEL,
-	PROJECT_PHOTO_ZOOM_QUERY,
 	PROJECT_READ_MORE_LABEL,
 	PROJECT_SHOW_LESS_LABEL,
 	PROJECTS_NEW_TAB_HINT_ID,
 } from "@/constants/projects";
 import { TEXT_CLAMP_TOLERANCE_PX } from "@/constants/testimonials";
 import { CLAMPED_TEXT, fireTransitionEnd, stubTextMeasurement, UNCLAMPED_TEXT, type TextMetrics } from "../../Testimonials/testimonialsTestUtils";
-import { makeProject } from "../projectsTestUtils";
+import { installElementScroll, makeProject } from "../projectsTestUtils";
 import type { Project } from "@/types/project";
 import ProjectPopup from "./ProjectPopup";
 
@@ -150,42 +149,27 @@ describe("ProjectPopup", () => {
 	});
 
 	describe("photo zoom", () => {
-		function installZoomMedia(matches: boolean) {
-			Object.defineProperty(window, "matchMedia", {
-				configurable: true,
-				writable: true,
-				value: (query: string) => ({
-					matches: matches && query === PROJECT_PHOTO_ZOOM_QUERY,
-					addEventListener: jest.fn(),
-					removeEventListener: jest.fn(),
-				}),
-			});
-		}
+		let photoScroll: ReturnType<typeof installElementScroll>;
 
 		function getZoom() {
 			return screen.getByRole("dialog", { name: "Console photos" });
 		}
 
-		afterEach(() => {
-			Reflect.deleteProperty(window, "matchMedia");
+		beforeEach(() => {
+			photoScroll = installElementScroll();
 		});
 
-		it("offers no zoom on screens where the photo would not get larger", () => {
-			installZoomMedia(false);
-			renderPopup(makeProject({ screenshots: GALLERY }));
-
-			expect(screen.queryByRole("button", { name: PROJECT_PHOTO_EXPAND_LABEL })).not.toBeInTheDocument();
+		afterEach(() => {
+			photoScroll.restore();
 		});
 
 		it("offers no zoom when the project has no screenshots", () => {
-			installZoomMedia(true);
 			renderPopup(makeProject({ screenshots: [] }));
 
 			expect(screen.queryByRole("button", { name: PROJECT_PHOTO_EXPAND_LABEL })).not.toBeInTheDocument();
 		});
 
 		it("opens on the photo selected in the popup", async () => {
-			installZoomMedia(true);
 			renderPopup(makeProject({ name: "Console", screenshots: GALLERY }));
 			await userEvent.click(screen.getByRole("button", { name: "Show Terminal screenshot" }));
 
@@ -195,7 +179,6 @@ describe("ProjectPopup", () => {
 		});
 
 		it("returns to the popup on the photo last viewed, with focus on the zoom button", async () => {
-			installZoomMedia(true);
 			renderPopup(makeProject({ name: "Console", screenshots: GALLERY }));
 			await userEvent.click(screen.getByRole("button", { name: PROJECT_PHOTO_EXPAND_LABEL }));
 

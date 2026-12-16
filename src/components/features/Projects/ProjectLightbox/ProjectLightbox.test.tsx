@@ -12,7 +12,7 @@ import {
 	PROJECT_SWIPE_OFFSET_THRESHOLD_PX,
 } from "@/constants/projects";
 import type { Project, ProjectSwitchDirection } from "@/types/project";
-import { FIRST_PROJECT_NAME, installPointerEventShim, makeProject, SECOND_PROJECT_NAME, swipe } from "../projectsTestUtils";
+import { FIRST_PROJECT_NAME, installPointerEventShim, installVisualViewport, makeProject, SECOND_PROJECT_NAME, swipe } from "../projectsTestUtils";
 import type { PopupFit, PopupWidthLimits } from "@/lib/popupFit";
 import ProjectLightbox, { ProjectPopupSizer, type LightboxGeometry } from "./ProjectLightbox";
 
@@ -775,6 +775,27 @@ describe("ProjectLightbox", () => {
 		afterEach(() => {
 			restorePointerEvent();
 			jest.restoreAllMocks();
+		});
+
+		it("leaves one-finger movement to the browser while the page is pinch-zoomed", async () => {
+			const viewport = installVisualViewport();
+			const { callbacks } = renderSwipeable();
+
+			expect(getSlideOf(FIRST_PROJECT_NAME)).toHaveAttribute("data-swipeable", "true");
+
+			viewport.setScale(2);
+			await swipe(getSwipeTarget(), -SWIPE_DISTANCE_PX, SLOW_SWIPE_MS);
+			await waitForFrames(FRAME_SETTLE_MS);
+
+			expect(getSlideOf(FIRST_PROJECT_NAME)).toHaveAttribute("data-swipeable", "false");
+			expect(screen.getByRole("dialog")).toHaveAttribute("data-page-zoomed", "true");
+			expect(callbacks.onNext).not.toHaveBeenCalled();
+
+			viewport.setScale(1);
+
+			expect(getSlideOf(FIRST_PROJECT_NAME)).toHaveAttribute("data-swipeable", "true");
+
+			viewport.restore();
 		});
 
 		it("goes to the next project after a slow swipe left beyond the distance threshold", async () => {
