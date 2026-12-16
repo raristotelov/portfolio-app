@@ -1,6 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { PROJECT_CARD_STACK_LIMIT } from "@/constants/projects";
 import { makeProject } from "../projectsTestUtils";
 import ProjectCard from "./ProjectCard";
 
@@ -63,22 +62,13 @@ describe("ProjectCard", () => {
 		expect(container.querySelector("img")).not.toBeInTheDocument();
 	});
 
-	it("renders every chip when the stack is within the limit", () => {
-		const stack = ["React", "Node.js", "MongoDB"];
+	it("shows every technology in order", () => {
+		const stack = ["One", "Two", "Three", "Four", "Five", "Six"];
 		render(<ProjectCard project={makeProject({ stack })} onSelect={jest.fn()} />);
 
 		const chips = within(screen.getByRole("list")).getAllByRole("listitem");
 
 		expect(chips.map((chip) => chip.textContent)).toEqual(stack);
-	});
-
-	it("shows only the first chips up to the card limit", () => {
-		const stack = ["One", "Two", "Three", "Four", "Five"];
-		render(<ProjectCard project={makeProject({ stack })} onSelect={jest.fn()} />);
-
-		const chips = within(screen.getByRole("list")).getAllByRole("listitem");
-
-		expect(chips.map((chip) => chip.textContent)).toEqual(stack.slice(0, PROJECT_CARD_STACK_LIMIT));
 	});
 
 	it("renders no chip list entries for an empty stack", () => {

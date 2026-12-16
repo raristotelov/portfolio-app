@@ -56,6 +56,16 @@ describe("useModalDialog", () => {
 			expect(screen.getByRole("button", { name: "First" })).toHaveFocus();
 		});
 
+		it("does not scroll to the focused element, so the dialog opens at its top", () => {
+			const focus = jest.spyOn(HTMLElement.prototype, "focus");
+
+			render(<DialogProbe isOpen onClose={jest.fn()} />);
+
+			expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+
+			focus.mockRestore();
+		});
+
 		it("does not move focus while closed", () => {
 			render(<DialogProbe isOpen={false} onClose={jest.fn()} />);
 
@@ -159,6 +169,80 @@ describe("useModalDialog", () => {
 			pressKey("a");
 
 			expect(onClose).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("stacked dialogs", () => {
+		interface StackProps {
+			isTopOpen: boolean;
+			onCloseBottom?: () => void;
+			onCloseTop?: () => void;
+			onBottomArrow?: () => void;
+		}
+
+		function Stack({ isTopOpen, onCloseBottom = jest.fn(), onCloseTop = jest.fn(), onBottomArrow = jest.fn() }: StackProps) {
+			return (
+				<>
+					<DialogProbe isOpen onClose={onCloseBottom} keyHandlers={{ [KEY_ARROW_RIGHT]: onBottomArrow }} />
+
+					<DialogProbe isOpen={isTopOpen} onClose={onCloseTop} />
+				</>
+			);
+		}
+
+		it("sends Escape only to the dialog opened last", () => {
+			const onCloseBottom = jest.fn();
+			const onCloseTop = jest.fn();
+			const { rerender } = render(<Stack isTopOpen={false} onCloseBottom={onCloseBottom} onCloseTop={onCloseTop} />);
+
+			rerender(<Stack isTopOpen onCloseBottom={onCloseBottom} onCloseTop={onCloseTop} />);
+			pressKey(KEY_ESCAPE);
+
+			expect(onCloseTop).toHaveBeenCalledTimes(1);
+			expect(onCloseBottom).not.toHaveBeenCalled();
+		});
+
+		it("does not run the key handlers of the dialog underneath", () => {
+			const onBottomArrow = jest.fn();
+			const { rerender } = render(<Stack isTopOpen={false} onBottomArrow={onBottomArrow} />);
+
+			rerender(<Stack isTopOpen onBottomArrow={onBottomArrow} />);
+			pressKey(KEY_ARROW_RIGHT);
+
+			expect(onBottomArrow).not.toHaveBeenCalled();
+		});
+
+		it("gives the keys back to the dialog underneath once the top one closes", () => {
+			const onCloseBottom = jest.fn();
+			const { rerender } = render(<Stack isTopOpen={false} onCloseBottom={onCloseBottom} />);
+
+			rerender(<Stack isTopOpen onCloseBottom={onCloseBottom} />);
+			rerender(<Stack isTopOpen={false} onCloseBottom={onCloseBottom} />);
+			pressKey(KEY_ESCAPE);
+
+			expect(onCloseBottom).toHaveBeenCalledTimes(1);
+		});
+
+		it("keeps the page locked until the last dialog closes", () => {
+			const { rerender, unmount } = render(<Stack isTopOpen={false} />);
+
+			rerender(<Stack isTopOpen />);
+			rerender(<Stack isTopOpen={false} />);
+
+			expect(document.documentElement.style.overflow).toBe("hidden");
+
+			unmount();
+
+			expect(document.documentElement.style.overflow).toBe("");
+		});
+
+		it("unlocks the page when both dialogs disappear together", () => {
+			const { rerender, unmount } = render(<Stack isTopOpen={false} />);
+
+			rerender(<Stack isTopOpen />);
+			unmount();
+
+			expect(document.documentElement.style.overflow).toBe("");
 		});
 	});
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { flushSync } from "react-dom";
 import { MotionConfig, motion } from "motion/react";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import Reveal from "@/components/ui/Reveal";
 import {
 	PROJECT_CARD_HANDOVER_DELAY,
 	PROJECT_POPUP_FULL_SCREEN_LAYOUT,
@@ -87,7 +88,7 @@ export default function ProjectsShowcase({ title, projects }: ProjectsShowcasePr
 			isCompact: fit.isCompact,
 			isFullScreen,
 			popupOffsetY: fit.offsetY,
-			viewportWidth: window.innerWidth,
+			viewportWidth: document.documentElement.getBoundingClientRect().width,
 			viewportHeight: window.innerHeight,
 		};
 	}
@@ -184,7 +185,7 @@ export default function ProjectsShowcase({ title, projects }: ProjectsShowcasePr
 		}
 
 		closedNameRef.current = null;
-		trackRef.current?.querySelector<HTMLButtonElement>(`[${PROJECT_SLOT_ATTRIBUTE}="${closedName}"] button`)?.focus();
+		trackRef.current?.querySelector<HTMLButtonElement>(`[${PROJECT_SLOT_ATTRIBUTE}="${closedName}"] button`)?.focus({ preventScroll: true });
 	}, [exitingName, activeIndex]);
 
 	function cardPresence(project: Project) {
@@ -238,9 +239,11 @@ export default function ProjectsShowcase({ title, projects }: ProjectsShowcasePr
 								data-project-slot={project.name}
 								data-offscreen={index < firstVisibleIndex || index > lastVisibleIndex}
 							>
-								<motion.div className={styles.cardHolder} initial={false} animate={cardPresence(project)}>
-									<ProjectCard project={project} onSelect={() => requestPopup(index, null)} />
-								</motion.div>
+								<Reveal>
+									<motion.div className={styles.cardHolder} initial={false} animate={cardPresence(project)}>
+										<ProjectCard project={project} onSelect={() => requestPopup(index, null)} />
+									</motion.div>
+								</Reveal>
 							</li>
 						))}
 					</ul>

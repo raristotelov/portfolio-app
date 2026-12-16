@@ -86,13 +86,38 @@ describe("useIsTextClamped", () => {
 		expect(screen.getByTestId("probe")).toHaveAttribute("data-clamped", "true");
 	});
 
-	it("does not measure while the clamp is inactive", () => {
+	it("does not report the text as clamped while the clamp is inactive", () => {
 		setup(CLAMPED_TEXT);
 
 		render(<Probe isClampActive={false} />);
 
 		expect(screen.getByTestId("probe")).toHaveAttribute("data-clamped", "false");
-		expect(FakeResizeObserver.instances).toHaveLength(0);
+	});
+
+	it("raises the full height when the open text re-wraps and no longer fits", () => {
+		setup(CLAMPED_TEXT);
+		const { rerender } = render(<Probe isClampActive />);
+		rerender(<Probe isClampActive={false} />);
+		const rewrappedHeight = CLAMPED_TEXT.scrollHeight + 26;
+
+		jest.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(rewrappedHeight);
+		act(() => {
+			FakeResizeObserver.instances.filter((observer) => !observer.disconnected).forEach((observer) => observer.trigger());
+		});
+
+		expect(screen.getByTestId("probe")).toHaveAttribute("data-full-height", String(rewrappedHeight));
+	});
+
+	it("keeps the full height while the open text still fits", () => {
+		setup(CLAMPED_TEXT);
+		const { rerender } = render(<Probe isClampActive />);
+		const openHeight = CLAMPED_TEXT.scrollHeight + TEXT_CLAMP_TOLERANCE_PX;
+
+		jest.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(openHeight);
+		jest.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(openHeight);
+		rerender(<Probe isClampActive={false} />);
+
+		expect(screen.getByTestId("probe")).toHaveAttribute("data-full-height", String(CLAMPED_TEXT.scrollHeight));
 	});
 
 	it("disconnects the observer on unmount", () => {

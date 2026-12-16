@@ -94,7 +94,7 @@ function getDialogSlide(name: string) {
 }
 
 function getCardHolder(name: string) {
-	const holder = screen.getByRole("button", { name: `Open ${name}` }).closest("li")?.firstElementChild;
+	const holder = screen.getByRole("button", { name: `Open ${name}` }).closest("[data-reveal]")?.firstElementChild;
 
 	if (!(holder instanceof HTMLElement)) {
 		throw new Error(`Card holder for ${name} not rendered`);
@@ -175,6 +175,14 @@ describe("ProjectsShowcase", () => {
 				SECOND_PROJECT_NAME,
 				THIRD_PROJECT_NAME,
 			]);
+		});
+
+		it("wraps every card in the scroll reveal", () => {
+			render(<ShowcaseUnderTest />);
+
+			screen.getAllByRole("heading", { level: 3 }).forEach((heading) => {
+				expect(heading.closest("[data-reveal]")).not.toBeNull();
+			});
 		});
 
 		it("renders no dialog initially", () => {

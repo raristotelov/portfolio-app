@@ -1,35 +1,29 @@
-@use "sass:list";
 @use "../../../../styles/mixins" as *;
 
-$media-ratio-width: 16;
-$media-ratio-height: 9;
-$media-aspect-ratio: list.slash($media-ratio-width, $media-ratio-height);
 $description-lines: 3;
+$description-line-height: 26px;
 $thumb-width: 120px;
 $thumb-height: 68px;
 $thumbs-padding-block: 12px;
-$thumbs-height: $thumb-height + 2 * $thumbs-padding-block;
-$media-height: calc(100cqw * #{$media-ratio-height} / #{$media-ratio-width});
 $thumb-inactive-opacity: 0.55;
 $icon-size: 18px;
 $close-size: 36px;
 $close-inset: 12px;
-$counter-backdrop-share: 60%;
+$media-badge-inset: 16px;
+$media-badge-height: 32px;
 $compact: '.popup[data-compact="true"]';
 $compact-description-lines: 2;
+$compact-description-line-height: 22px;
 $compact-thumb-width: 96px;
 $compact-thumb-height: 54px;
 $compact-thumbs-padding-block: 8px;
-$compact-thumbs-height: $compact-thumb-height + 2 * $compact-thumbs-padding-block;
 $compact-padding: 24px;
 $compact-gap: 12px;
 $full-screen-padding: 32px;
 $full-screen-thumb-width: 98px;
 $full-screen-thumb-height: 55px;
-$full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-block;
 
 .popup {
-	container-type: inline-size;
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -63,7 +57,7 @@ $full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-bloc
 .media {
 	position: relative;
 	flex: none;
-	aspect-ratio: $media-aspect-ratio;
+	aspect-ratio: 16 / 9;
 	overflow: hidden;
 	background: var(--surface-muted);
 }
@@ -83,16 +77,55 @@ $full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-bloc
 
 .imageCounter {
 	position: absolute;
-	left: 16px;
-	bottom: 16px;
+	left: $media-badge-inset;
+	bottom: $media-badge-inset;
 	padding: 6px 12px;
 	border-radius: 999px;
-	background: color-mix(in srgb, var(--backdrop) $counter-backdrop-share, transparent);
+	background: var(--backdrop);
 	font-family: var(--font-sans);
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 20px;
 	color: var(--static-white);
+}
+
+.expand {
+	position: absolute;
+	inset: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -4px;
+	}
+
+	@media (hover: hover) {
+		&:hover .expandIcon {
+			background: var(--accent-fill);
+		}
+	}
+}
+
+.expandIcon {
+	position: absolute;
+	right: $media-badge-inset;
+	bottom: $media-badge-inset;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: $media-badge-height;
+	height: $media-badge-height;
+	border-radius: 50%;
+	background: var(--backdrop);
+	font-size: 16px;
+	color: var(--static-white);
+
+	@include motion-allowed {
+		transition: background 0.2s ease;
+	}
 }
 
 .thumbs {
@@ -161,10 +194,6 @@ $full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-bloc
 	object-fit: contain;
 }
 
-.details {
-	position: relative;
-}
-
 .body {
 	display: flex;
 	flex-direction: column;
@@ -195,21 +224,66 @@ $full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-bloc
 	}
 }
 
+.descriptionWrap {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
 .description {
 	font-family: var(--font-sans);
 	font-size: 16px;
 	font-weight: 400;
-	line-height: 26px;
+	line-height: $description-line-height;
 	color: var(--text-strong);
 	display: -webkit-box;
 	-webkit-line-clamp: $description-lines;
+	line-clamp: $description-lines;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 
+	@include motion-allowed {
+		transition: height 0.3s ease;
+	}
+
 	#{$compact} & {
 		font-size: 14px;
-		line-height: 22px;
+		line-height: $compact-description-line-height;
 		-webkit-line-clamp: $compact-description-lines;
+		line-clamp: $compact-description-lines;
+	}
+}
+
+.descriptionClamped {
+	height: $description-lines * $description-line-height;
+
+	#{$compact} & {
+		height: $compact-description-lines * $compact-description-line-height;
+	}
+}
+
+.descriptionExpanded {
+	&,
+	#{$compact} & {
+		display: block;
+		-webkit-line-clamp: unset;
+		line-clamp: unset;
+	}
+}
+
+.readMore {
+	align-self: flex-start;
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	color: var(--accent);
+	text-align: left;
+
+	@media (hover: hover) {
+		&:hover {
+			opacity: 0.7;
+		}
 	}
 }
 
@@ -231,18 +305,12 @@ $full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-bloc
 	border-radius: 6px;
 }
 
-.footer {
+.links {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
 	gap: 16px 24px;
 	padding-top: 20px;
 	border-top: 1px solid var(--border-subtle);
-
-	&[data-align="end"] {
-		justify-content: flex-end;
-	}
 
 	#{$compact} & {
 		padding-top: $compact-gap;
@@ -255,31 +323,16 @@ $full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-bloc
 	}
 }
 
-.links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 16px 24px;
-
-	@include mobile {
-		flex-direction: column;
-		gap: 16px;
-	}
-}
-
-.textAction {
+.link {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	padding: 0;
-	border: 0;
-	background: none;
 	font-family: var(--font-sans);
 	font-size: 16px;
 	font-weight: 600;
 	line-height: 1;
 	color: var(--accent);
 	text-decoration: none;
-	cursor: pointer;
 
 	@media (hover: hover) {
 		&:hover {
@@ -292,79 +345,10 @@ $full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-bloc
 	}
 }
 
-.moreDetails {
-	@include mobile {
-		align-self: stretch;
-		padding-top: 16px;
-		border-top: 1px solid var(--border-subtle);
-	}
-}
-
 .icon {
 	flex: none;
 	width: $icon-size;
 	height: $icon-size;
-}
-
-.panel {
-	position: absolute;
-	inset: auto 0 0;
-	z-index: 1;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	gap: 20px;
-	min-height: 100%;
-	max-height: calc(100% + #{$media-height});
-	padding: 40px;
-	overflow-y: auto;
-	background: var(--surface);
-	border-top: 1px solid var(--border-subtle);
-	box-shadow: var(--shadow-card);
-
-	.popup[data-has-gallery="true"] & {
-		max-height: calc(100% + #{$media-height} + #{$thumbs-height});
-	}
-
-	#{$compact} & {
-		gap: $compact-gap;
-		padding: $compact-padding;
-	}
-
-	#{$compact}[data-has-gallery="true"] & {
-		max-height: calc(100% + #{$media-height} + #{$compact-thumbs-height});
-	}
-
-	@include mobile {
-		padding: $full-screen-padding;
-
-		.popup[data-has-gallery="true"] & {
-			max-height: calc(100% + #{$media-height} + #{$full-screen-thumbs-height});
-		}
-	}
-}
-
-.panelContent {
-	display: flex;
-	flex-direction: column;
-	gap: 20px;
-
-	#{$compact} & {
-		gap: $compact-gap;
-	}
-}
-
-.panelText {
-	font-family: var(--font-sans);
-	font-size: 16px;
-	font-weight: 400;
-	line-height: 26px;
-	color: var(--text-strong);
-
-	#{$compact} & {
-		font-size: 14px;
-		line-height: 22px;
-	}
 }
 
 .close {
@@ -372,28 +356,6 @@ $full-screen-thumbs-height: $full-screen-thumb-height + 2 * $thumbs-padding-bloc
 	top: $close-inset;
 	right: $close-inset;
 	z-index: 2;
-	width: $close-size;
-	height: $close-size;
-	border-radius: 50%;
-	border: 1px solid var(--border-subtle);
-	background: var(--surface);
-	color: var(--text-primary);
-	font-size: 18px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
 
-	@include motion-allowed {
-		transition:
-			background 0.2s ease,
-			color 0.2s ease;
-	}
-
-	@media (hover: hover) {
-		&:hover {
-			background: var(--accent-fill);
-			color: var(--static-white);
-		}
-	}
+	@include round-button($close-size, 18px);
 }

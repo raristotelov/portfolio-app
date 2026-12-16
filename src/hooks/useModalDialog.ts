@@ -3,6 +3,32 @@ import { DIALOG_FOCUSABLE_SELECTOR, KEY_ESCAPE, KEY_TAB } from "@/constants/proj
 
 type KeyHandlers = Partial<Record<string, () => void>>;
 
+const openDialogs: HTMLElement[] = [];
+let overflowBeforeLock = "";
+
+function registerDialog(dialog: HTMLElement) {
+	const root = document.documentElement;
+
+	if (openDialogs.length === 0) {
+		overflowBeforeLock = root.style.overflow;
+		root.style.overflow = "hidden";
+	}
+
+	openDialogs.push(dialog);
+
+	return () => {
+		openDialogs.splice(openDialogs.indexOf(dialog), 1);
+
+		if (openDialogs.length === 0) {
+			root.style.overflow = overflowBeforeLock;
+		}
+	};
+}
+
+function isTopDialog(dialog: HTMLElement) {
+	return openDialogs[openDialogs.length - 1] === dialog;
+}
+
 export function useModalDialog(dialogRef: RefObject<HTMLElement | null>, isOpen: boolean, onClose: () => void, keyHandlers: KeyHandlers = {}) {
 	const onCloseRef = useRef(onClose);
 	const keyHandlersRef = useRef(keyHandlers);
@@ -20,12 +46,14 @@ export function useModalDialog(dialogRef: RefObject<HTMLElement | null>, isOpen:
 		}
 
 		const getFocusables = () => [...dialog.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)];
-		const root = document.documentElement;
-		const previousOverflow = root.style.overflow;
-		root.style.overflow = "hidden";
-		getFocusables()[0]?.focus();
+		const unregisterDialog = registerDialog(dialog);
+		getFocusables()[0]?.focus({ preventScroll: true });
 
 		const handleKeyDown = (event: KeyboardEvent) => {
+			if (!isTopDialog(dialog)) {
+				return;
+			}
+
 			if (event.key === KEY_ESCAPE) {
 				onCloseRef.current();
 
@@ -68,7 +96,7 @@ export function useModalDialog(dialogRef: RefObject<HTMLElement | null>, isOpen:
 
 		return () => {
 			document.removeEventListener("keydown", handleKeyDown);
-			root.style.overflow = previousOverflow;
+			unregisterDialog();
 		};
 	}, [dialogRef, isOpen]);
 }

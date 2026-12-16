@@ -77,8 +77,6 @@ export function installFullScreenLayout() {
 export function makeProject(overrides: Partial<Project> = {}): Project {
 	return {
 		name: FIRST_PROJECT_NAME,
-		year: "2026",
-		tag: "Personal",
 		description: "A short description of the project.",
 		stack: ["React", "TypeScript"],
 		screenshots: [{ src: "/projects/alpha-1.jpg", label: "Main" }],

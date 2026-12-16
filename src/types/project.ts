@@ -20,8 +20,6 @@ export interface ProjectSlotRect {
 
 export interface Project {
 	name: string;
-	year: string;
-	tag: string;
 	description: string;
 	stack: string[];
 	screenshots: ProjectScreenshot[];

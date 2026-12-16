@@ -237,13 +237,13 @@ export function ProjectPopupSizer({ project, limits, onSized }: ProjectPopupSize
 		<>
 			<div ref={normalStageRef} className={styles.sizerStage} aria-hidden="true" inert>
 				<div ref={normalFrameRef}>
-					<ProjectPopup project={project} titleId={normalTitleId} alwaysShowMoreDetails onClose={ignoreClose} />
+					<ProjectPopup project={project} titleId={normalTitleId} alwaysShowReadMore onClose={ignoreClose} />
 				</div>
 			</div>
 
 			<div ref={compactStageRef} className={styles.sizerStage} data-compact="true" aria-hidden="true" inert>
 				<div ref={compactFrameRef}>
-					<ProjectPopup project={project} titleId={compactTitleId} isCompact alwaysShowMoreDetails onClose={ignoreClose} />
+					<ProjectPopup project={project} titleId={compactTitleId} isCompact alwaysShowReadMore onClose={ignoreClose} />
 				</div>
 			</div>
 		</>,

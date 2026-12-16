@@ -134,6 +134,8 @@ $shadow-room-inline: 40px;
 }
 
 .item {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	flex: 0 0 min(#{$card-width}, calc((100% - #{($visible-cards - 1) * $gap}) / #{$visible-cards}));
 	scroll-snap-align: start;
 

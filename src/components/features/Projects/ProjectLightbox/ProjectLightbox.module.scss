@@ -30,7 +30,12 @@ $bottom-bar-height: $nav-size + 2 * $bottom-bar-padding-block;
 	place-items: safe center;
 	overflow-y: auto;
 	overscroll-behavior: contain;
+	scrollbar-width: none;
 	@include overlay-padding-block;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
 
 	@include mobile {
 		padding-block: 0;
@@ -61,6 +66,7 @@ $bottom-bar-height: $nav-size + 2 * $bottom-bar-padding-block;
 .frame {
 	position: relative;
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 }
 
 .slide {
@@ -121,36 +127,8 @@ $bottom-bar-height: $nav-size + 2 * $bottom-bar-padding-block;
 	pointer-events: auto;
 	top: 50%;
 	margin-top: calc($nav-size / -2);
-	width: $nav-size;
-	height: $nav-size;
-	border-radius: 50%;
-	border: 1px solid var(--border-subtle);
-	background: var(--surface);
-	color: var(--text-primary);
-	font-size: 22px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
 
-	@include motion-allowed {
-		transition:
-			background 0.2s ease,
-			color 0.2s ease,
-			opacity 0.2s ease;
-	}
-
-	@media (hover: hover) {
-		&:not(:disabled):hover {
-			background: var(--accent-fill);
-			color: var(--static-white);
-		}
-	}
-
-	&:disabled {
-		opacity: 0.4;
-		cursor: default;
-	}
+	@include round-button($nav-size, 22px);
 
 	@include below-desktop {
 		position: static;

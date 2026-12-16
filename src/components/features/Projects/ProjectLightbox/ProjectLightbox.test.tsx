@@ -523,11 +523,11 @@ describe("ProjectLightbox", () => {
 			expect(screen.queryByRole("button")).not.toBeInTheDocument();
 		});
 
-		it("always includes the More details button in both copies so their height is measured with it", () => {
+		it("always includes the Read more button in both copies so their height is measured with it", () => {
 			renderSizer();
 
 			document.body.querySelectorAll(SIZING_STAGES_SELECTOR).forEach((stage) => {
-				expect(within(stage as HTMLElement).getByText("More details", { exact: false })).toBeInTheDocument();
+				expect(within(stage as HTMLElement).getByText("Read more")).toBeInTheDocument();
 			});
 		});
 

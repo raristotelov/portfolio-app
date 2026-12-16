@@ -80,6 +80,39 @@ $breakpoint-desktop: 1280px;
 	}
 }
 
+@mixin round-button($size, $icon-size) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: $size;
+	height: $size;
+	border-radius: 50%;
+	border: 1px solid var(--border-subtle);
+	background: var(--surface);
+	color: var(--text-primary);
+	font-size: $icon-size;
+	cursor: pointer;
+
+	@include motion-allowed {
+		transition:
+			background 0.2s ease,
+			color 0.2s ease,
+			opacity 0.2s ease;
+	}
+
+	@media (hover: hover) {
+		&:not(:disabled):hover {
+			background: var(--accent-fill);
+			color: var(--static-white);
+		}
+	}
+
+	&:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+}
+
 @mixin fade-up-keyframes {
 	@keyframes fadeUp {
 		from {

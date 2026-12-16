@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { PROJECT_CARD_STACK_LIMIT } from "@/constants/projects";
 import type { Project } from "@/types/project";
 import styles from "./ProjectCard.module.scss";
 
@@ -25,7 +24,7 @@ export default function ProjectCard({ project, onSelect }: ProjectCardProps) {
 				<p className={styles.description}>{project.description}</p>
 
 				<ul className={styles.stack}>
-					{project.stack.slice(0, PROJECT_CARD_STACK_LIMIT).map((item) => (
+					{project.stack.map((item) => (
 						<li key={item} className={styles.chip}>
 							{item}
 						</li>

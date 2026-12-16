@@ -2,13 +2,16 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
 	PROJECT_CLOSE_LABEL,
-	PROJECT_HIDE_DETAILS_LABEL,
 	PROJECT_LINK_LABELS,
-	PROJECT_MORE_DETAILS_LABEL,
-	PROJECT_POPUP_STACK_LIMIT,
+	PROJECT_PHOTO_EXPAND_LABEL,
+	PROJECT_PHOTO_NEXT_LABEL,
+	PROJECT_PHOTO_ZOOM_QUERY,
+	PROJECT_READ_MORE_LABEL,
+	PROJECT_SHOW_LESS_LABEL,
 	PROJECTS_NEW_TAB_HINT_ID,
 } from "@/constants/projects";
-import { CLAMPED_TEXT, stubTextMeasurement, UNCLAMPED_TEXT, type TextMetrics } from "../../Testimonials/testimonialsTestUtils";
+import { TEXT_CLAMP_TOLERANCE_PX } from "@/constants/testimonials";
+import { CLAMPED_TEXT, fireTransitionEnd, stubTextMeasurement, UNCLAMPED_TEXT, type TextMetrics } from "../../Testimonials/testimonialsTestUtils";
 import { makeProject } from "../projectsTestUtils";
 import type { Project } from "@/types/project";
 import ProjectPopup from "./ProjectPopup";
@@ -28,20 +31,14 @@ describe("ProjectPopup", () => {
 		metrics?: TextMetrics;
 		onClose?: () => void;
 		isCompact?: boolean;
-		alwaysShowMoreDetails?: boolean;
+		alwaysShowReadMore?: boolean;
 	}
 
-	function renderPopup(project: Project, { metrics = UNCLAMPED_TEXT, onClose = jest.fn(), isCompact, alwaysShowMoreDetails }: RenderOptions = {}) {
+	function renderPopup(project: Project, { metrics = UNCLAMPED_TEXT, onClose = jest.fn(), isCompact, alwaysShowReadMore }: RenderOptions = {}) {
 		restoreTextMeasurement = stubTextMeasurement(metrics);
 
 		return render(
-			<ProjectPopup
-				project={project}
-				titleId={TITLE_ID}
-				isCompact={isCompact}
-				alwaysShowMoreDetails={alwaysShowMoreDetails}
-				onClose={onClose}
-			/>,
+			<ProjectPopup project={project} titleId={TITLE_ID} isCompact={isCompact} alwaysShowReadMore={alwaysShowReadMore} onClose={onClose} />,
 		);
 	}
 
@@ -79,23 +76,10 @@ describe("ProjectPopup", () => {
 	});
 
 	describe("stack chips", () => {
-		it("shows every chip and no overflow chip when the stack is within the limit", () => {
-			const stack = ["One", "Two", "Three", "Four"];
-			renderPopup(makeProject({ stack }));
-
-			expect(getStackChips().map((chip) => chip.textContent)).toEqual(stack);
-		});
-
-		it("shows only the first chips plus a +N chip when the stack exceeds the limit", () => {
+		it("shows every technology in order, with no overflow chip", () => {
 			renderPopup(makeProject({ stack: SIX_ITEM_STACK }));
 
-			expect(getStackChips().map((chip) => chip.textContent)).toEqual([...SIX_ITEM_STACK.slice(0, PROJECT_POPUP_STACK_LIMIT), "+2"]);
-		});
-
-		it("counts a single hidden chip as +1", () => {
-			renderPopup(makeProject({ stack: ["One", "Two", "Three", "Four", "Five"] }));
-
-			expect(screen.getByText("+1")).toBeInTheDocument();
+			expect(getStackChips().map((chip) => chip.textContent)).toEqual(SIX_ITEM_STACK);
 		});
 	});
 
@@ -165,6 +149,65 @@ describe("ProjectPopup", () => {
 		});
 	});
 
+	describe("photo zoom", () => {
+		function installZoomMedia(matches: boolean) {
+			Object.defineProperty(window, "matchMedia", {
+				configurable: true,
+				writable: true,
+				value: (query: string) => ({
+					matches: matches && query === PROJECT_PHOTO_ZOOM_QUERY,
+					addEventListener: jest.fn(),
+					removeEventListener: jest.fn(),
+				}),
+			});
+		}
+
+		function getZoom() {
+			return screen.getByRole("dialog", { name: "Console photos" });
+		}
+
+		afterEach(() => {
+			Reflect.deleteProperty(window, "matchMedia");
+		});
+
+		it("offers no zoom on screens where the photo would not get larger", () => {
+			installZoomMedia(false);
+			renderPopup(makeProject({ screenshots: GALLERY }));
+
+			expect(screen.queryByRole("button", { name: PROJECT_PHOTO_EXPAND_LABEL })).not.toBeInTheDocument();
+		});
+
+		it("offers no zoom when the project has no screenshots", () => {
+			installZoomMedia(true);
+			renderPopup(makeProject({ screenshots: [] }));
+
+			expect(screen.queryByRole("button", { name: PROJECT_PHOTO_EXPAND_LABEL })).not.toBeInTheDocument();
+		});
+
+		it("opens on the photo selected in the popup", async () => {
+			installZoomMedia(true);
+			renderPopup(makeProject({ name: "Console", screenshots: GALLERY }));
+			await userEvent.click(screen.getByRole("button", { name: "Show Terminal screenshot" }));
+
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_PHOTO_EXPAND_LABEL }));
+
+			expect(within(getZoom()).getByText("2 / 3")).toBeInTheDocument();
+		});
+
+		it("returns to the popup on the photo last viewed, with focus on the zoom button", async () => {
+			installZoomMedia(true);
+			renderPopup(makeProject({ name: "Console", screenshots: GALLERY }));
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_PHOTO_EXPAND_LABEL }));
+
+			await userEvent.click(within(getZoom()).getByRole("button", { name: PROJECT_PHOTO_NEXT_LABEL }));
+			await userEvent.keyboard("{Escape}");
+
+			await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+			expect(screen.getByText("2/3")).toBeInTheDocument();
+			expect(screen.getByRole("button", { name: PROJECT_PHOTO_EXPAND_LABEL })).toHaveFocus();
+		});
+	});
+
 	describe("links", () => {
 		it("renders only the links the project provides", () => {
 			renderPopup(makeProject({ links: { live: "https://live.example", figma: "https://figma.example" } }));
@@ -208,42 +251,73 @@ describe("ProjectPopup", () => {
 		});
 	});
 
-	describe("more details button", () => {
-		it("is hidden when the description fits and the stack is within the limit", () => {
-			renderPopup(makeProject({ stack: ["One", "Two", "Three", "Four"] }), { metrics: UNCLAMPED_TEXT });
-
-			expect(screen.queryByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).not.toBeInTheDocument();
-		});
-
-		it("is shown when the description is clamped", () => {
-			renderPopup(makeProject({ stack: ["One"] }), { metrics: CLAMPED_TEXT });
-
-			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).toBeInTheDocument();
-		});
-
-		it("is shown when the stack has more chips than the popup limit even if the description fits", () => {
+	describe("read more button", () => {
+		it("is hidden when the description fits, however many technologies there are", () => {
 			renderPopup(makeProject({ stack: SIX_ITEM_STACK }), { metrics: UNCLAMPED_TEXT });
 
-			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).toBeInTheDocument();
+			expect(screen.queryByRole("button", { name: PROJECT_READ_MORE_LABEL })).not.toBeInTheDocument();
 		});
 
-		it("starts collapsed", () => {
+		it("is shown collapsed when the description is clamped", () => {
 			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
 
-			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).toHaveAttribute("aria-expanded", "false");
-			expect(screen.queryByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL })).not.toBeInTheDocument();
+			expect(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL })).toHaveAttribute("aria-expanded", "false");
+			expect(screen.queryByRole("button", { name: PROJECT_SHOW_LESS_LABEL })).not.toBeInTheDocument();
 		});
 
-		it("is shown when always requested even though the description fits and the stack is within the limit", () => {
-			renderPopup(makeProject({ stack: ["One", "Two"] }), { metrics: UNCLAMPED_TEXT, alwaysShowMoreDetails: true });
+		it("is shown when always requested even though the description fits", () => {
+			renderPopup(makeProject(), { metrics: UNCLAMPED_TEXT, alwaysShowReadMore: true });
 
-			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).toBeInTheDocument();
+			expect(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL })).toBeInTheDocument();
 		});
 
-		it("is not forced when always showing is explicitly turned off", () => {
-			renderPopup(makeProject({ stack: ["One", "Two"] }), { metrics: UNCLAMPED_TEXT, alwaysShowMoreDetails: false });
+		it("points to the description it controls", () => {
+			renderPopup(makeProject({ description: "Full description text." }), { metrics: CLAMPED_TEXT });
 
-			expect(screen.queryByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).not.toBeInTheDocument();
+			expect(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL })).toHaveAttribute(
+				"aria-controls",
+				screen.getByText("Full description text.").id,
+			);
+		});
+
+		it("expands the description to its full height when clicked", async () => {
+			renderPopup(makeProject({ description: "Full description text." }), { metrics: CLAMPED_TEXT });
+
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL }));
+
+			expect(screen.getByRole("button", { name: PROJECT_SHOW_LESS_LABEL })).toHaveAttribute("aria-expanded", "true");
+			expect(screen.getByText("Full description text.")).toHaveStyle({ height: `${CLAMPED_TEXT.scrollHeight + TEXT_CLAMP_TOLERANCE_PX}px` });
+		});
+
+		it("keeps focus on the button after expanding", async () => {
+			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
+
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL }));
+
+			expect(screen.getByRole("button", { name: PROJECT_SHOW_LESS_LABEL })).toHaveFocus();
+		});
+
+		it("collapses the description when Show less is clicked", async () => {
+			renderPopup(makeProject({ description: "Full description text." }), { metrics: CLAMPED_TEXT });
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL }));
+
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_SHOW_LESS_LABEL }));
+
+			expect(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL })).toHaveAttribute("aria-expanded", "false");
+			expect(screen.getByText("Full description text.").style.height).toBe("");
+		});
+
+		it("clamps the text again only once the collapse has finished", async () => {
+			renderPopup(makeProject({ description: "Full description text." }), { metrics: CLAMPED_TEXT });
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL }));
+			await userEvent.click(screen.getByRole("button", { name: PROJECT_SHOW_LESS_LABEL }));
+			const description = screen.getByText("Full description text.");
+
+			expect(description).toHaveClass("descriptionExpanded");
+
+			fireTransitionEnd(description, "height");
+
+			expect(description).not.toHaveClass("descriptionExpanded");
 		});
 	});
 
@@ -278,95 +352,6 @@ describe("ProjectPopup", () => {
 		});
 	});
 
-	describe("details panel", () => {
-		it("opens when More details is clicked", async () => {
-			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
-
-			await userEvent.click(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
-
-			expect(screen.getByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL })).toBeInTheDocument();
-		});
-
-		it("shows the full description and every chip in the panel", async () => {
-			renderPopup(makeProject({ description: "Full description text.", stack: SIX_ITEM_STACK }), { metrics: CLAMPED_TEXT });
-
-			await userEvent.click(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
-
-			const panel = screen.getByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL }).closest("[id]");
-
-			if (!(panel instanceof HTMLElement)) {
-				throw new Error("Details panel not rendered");
-			}
-
-			expect(within(panel).getByText("Full description text.")).toBeInTheDocument();
-			expect(
-				within(panel)
-					.getAllByRole("listitem")
-					.map((chip) => chip.textContent),
-			).toEqual(SIX_ITEM_STACK);
-		});
-
-		it("links the toggle buttons to the panel they control", async () => {
-			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
-			const moreDetails = screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL });
-
-			await userEvent.click(moreDetails);
-
-			const hideDetails = screen.getByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL });
-			const panelId = hideDetails.getAttribute("aria-controls");
-
-			expect(panelId).toBeTruthy();
-			expect(moreDetails).toHaveAttribute("aria-controls", panelId);
-			expect(document.getElementById(panelId ?? "")).toContainElement(hideDetails);
-		});
-
-		it("marks the underlying content inert and expanded while the panel is open", async () => {
-			renderPopup(makeProject({ screenshots: GALLERY }), { metrics: CLAMPED_TEXT });
-			const moreDetails = screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL });
-			const thumbnail = screen.getByRole("button", { name: "Show Main screenshot" });
-
-			await userEvent.click(moreDetails);
-
-			expect(moreDetails).toHaveAttribute("aria-expanded", "true");
-			expect(moreDetails.closest("[inert]")).not.toBeNull();
-			expect(thumbnail.closest("[inert]")).not.toBeNull();
-		});
-
-		it("moves focus to Hide details when the panel opens", async () => {
-			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
-
-			await userEvent.click(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
-
-			expect(screen.getByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL })).toHaveFocus();
-		});
-
-		it("returns focus to More details when the panel is closed", async () => {
-			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
-			await userEvent.click(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
-
-			await userEvent.click(screen.getByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL }));
-
-			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).toHaveFocus();
-		});
-
-		it("removes the panel and the inert state after it is closed", async () => {
-			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
-			await userEvent.click(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
-
-			await userEvent.click(screen.getByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL }));
-
-			await waitFor(() => expect(screen.queryByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL })).not.toBeInTheDocument());
-			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).toHaveAttribute("aria-expanded", "false");
-			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }).closest("[inert]")).toBeNull();
-		});
-
-		it("does not move focus to More details on first render", () => {
-			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
-
-			expect(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL })).not.toHaveFocus();
-		});
-	});
-
 	describe("scrolling content", () => {
 		function getScrollingContent(closeButton: HTMLElement) {
 			const content = closeButton.parentElement?.firstElementChild;
@@ -385,22 +370,13 @@ describe("ProjectPopup", () => {
 			expect(getScrollingContent(closeButton)).not.toContainElement(closeButton);
 		});
 
-		it("holds the screenshots, the details and the More details button in the scrolling content", () => {
+		it("holds the screenshots, the details and the Read more button in the scrolling content", () => {
 			renderPopup(makeProject({ name: "Console", screenshots: GALLERY }), { metrics: CLAMPED_TEXT });
 			const content = getScrollingContent(screen.getByRole("button", { name: PROJECT_CLOSE_LABEL }));
 
 			expect(content).toContainElement(screen.getByRole("heading", { name: "Console" }));
 			expect(content).toContainElement(screen.getByRole("button", { name: "Show Terminal screenshot" }));
-			expect(content).toContainElement(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
-		});
-
-		it("keeps the More details panel inside the scrolling content once opened", async () => {
-			renderPopup(makeProject(), { metrics: CLAMPED_TEXT });
-			const content = getScrollingContent(screen.getByRole("button", { name: PROJECT_CLOSE_LABEL }));
-
-			await userEvent.click(screen.getByRole("button", { name: PROJECT_MORE_DETAILS_LABEL }));
-
-			expect(content).toContainElement(screen.getByRole("button", { name: PROJECT_HIDE_DETAILS_LABEL }));
+			expect(content).toContainElement(screen.getByRole("button", { name: PROJECT_READ_MORE_LABEL }));
 		});
 	});
 });
