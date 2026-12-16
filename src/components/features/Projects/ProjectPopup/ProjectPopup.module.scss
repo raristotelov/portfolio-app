@@ -49,7 +49,7 @@ $full-screen-thumb-height: 55px;
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		touch-action: pan-y;
+		touch-action: pan-y pinch-zoom;
 		padding-bottom: var(--lightbox-controls-height, 0px);
 	}
 }
