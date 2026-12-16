@@ -37,6 +37,11 @@ $bottom-bar-height: $nav-size + 2 * $bottom-bar-padding-block;
 		display: none;
 	}
 
+	&[data-page-zoomed="true"] {
+		--popup-overscroll: auto;
+		overscroll-behavior: auto;
+	}
+
 	@include mobile {
 		padding-block: 0;
 		overflow: hidden;
@@ -78,6 +83,10 @@ $bottom-bar-height: $nav-size + 2 * $bottom-bar-padding-block;
 
 	&[data-shrinking="true"] {
 		z-index: 0;
+	}
+
+	&[data-swipeable="true"] {
+		--popup-touch-action: pan-y pinch-zoom;
 	}
 }
 

@@ -48,8 +48,8 @@ $full-screen-thumb-height: 55px;
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		overscroll-behavior: contain;
-		touch-action: pan-y pinch-zoom;
+		overscroll-behavior: var(--popup-overscroll, contain);
+		touch-action: var(--popup-touch-action, auto);
 		padding-bottom: var(--lightbox-controls-height, 0px);
 	}
 }

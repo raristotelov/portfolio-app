@@ -1,4 +1,4 @@
-import { fireEvent } from "@testing-library/react";
+import { act, fireEvent } from "@testing-library/react";
 import { PROJECT_POPUP_FULL_SCREEN_LAYOUT, PROJECT_POPUP_LAYOUT_PROPERTY } from "@/constants/projects";
 import type { Project } from "@/types/project";
 
@@ -37,7 +37,15 @@ export function installPointerEventShim() {
 	};
 }
 
-export async function swipe(target: Element, deltaX: number, durationMs: number) {
+export function swipe(target: Element, deltaX: number, durationMs: number) {
+	return drag(target, { x: deltaX, y: 0 }, durationMs);
+}
+
+export function pullDown(target: Element, deltaY: number, durationMs: number) {
+	return drag(target, { x: 0, y: deltaY }, durationMs);
+}
+
+async function drag(target: Element, delta: { x: number; y: number }, durationMs: number) {
 	await Promise.resolve();
 
 	let nowMs = SWIPE_START_TIME_MS;
@@ -46,10 +54,51 @@ export async function swipe(target: Element, deltaX: number, durationMs: number)
 	fireEvent.pointerDown(target, { clientX: SWIPE_START_X_PX, clientY: SWIPE_Y_PX });
 	await Promise.resolve();
 	nowMs += durationMs;
-	fireEvent.pointerMove(window, { clientX: SWIPE_START_X_PX + deltaX, clientY: SWIPE_Y_PX });
-	fireEvent.pointerUp(window, { clientX: SWIPE_START_X_PX + deltaX, clientY: SWIPE_Y_PX });
+	fireEvent.pointerMove(window, { clientX: SWIPE_START_X_PX + delta.x, clientY: SWIPE_Y_PX + delta.y });
+	fireEvent.pointerUp(window, { clientX: SWIPE_START_X_PX + delta.x, clientY: SWIPE_Y_PX + delta.y });
 
 	clock.mockRestore();
+}
+
+export function installVisualViewport() {
+	const original = Object.getOwnPropertyDescriptor(window, "visualViewport");
+	const viewport = Object.assign(new EventTarget(), { scale: 1 });
+
+	Object.defineProperty(window, "visualViewport", { value: viewport, configurable: true, writable: true });
+
+	return {
+		setScale(scale: number) {
+			viewport.scale = scale;
+			act(() => {
+				viewport.dispatchEvent(new Event("resize"));
+			});
+		},
+		restore() {
+			if (original) {
+				Object.defineProperty(window, "visualViewport", original);
+			} else {
+				Reflect.deleteProperty(window, "visualViewport");
+			}
+		},
+	};
+}
+
+export function installElementScroll() {
+	const original = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTo");
+	const scrollTo = jest.fn();
+
+	Object.defineProperty(Element.prototype, "scrollTo", { value: scrollTo, configurable: true, writable: true });
+
+	return {
+		scrollTo,
+		restore() {
+			if (original) {
+				Object.defineProperty(Element.prototype, "scrollTo", original);
+			} else {
+				Reflect.deleteProperty(Element.prototype, "scrollTo");
+			}
+		},
+	};
 }
 
 export function installFullScreenLayout() {

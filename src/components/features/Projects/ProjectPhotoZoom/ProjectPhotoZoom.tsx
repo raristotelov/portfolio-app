@@ -1,7 +1,6 @@
-import { useRef } from "react";
+import { useRef, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
-import { AnimatePresence, motion } from "motion/react";
+import { animate, AnimatePresence, motion, useDragControls, useMotionValue, useTransform, type PanInfo } from "motion/react";
 import { FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import {
 	KEY_ARROW_LEFT,
@@ -9,14 +8,23 @@ import {
 	PROJECT_PHOTO_CLOSE_LABEL,
 	PROJECT_PHOTO_NEXT_LABEL,
 	PROJECT_PHOTO_PREVIOUS_LABEL,
+	PROJECT_PHOTO_PULL_CLOSE_PX,
+	PROJECT_PHOTO_PULL_CLOSE_VELOCITY,
+	PROJECT_PHOTO_PULL_FADE_PX,
+	PROJECT_PHOTO_PULL_FADED_OPACITY,
 	PROJECT_SCREEN_FADE,
+	PROJECT_SCREEN_SLIDE,
 } from "@/constants/projects";
+import { useIsPageZoomed } from "@/hooks/useIsPageZoomed";
 import { useModalDialog } from "@/hooks/useModalDialog";
 import type { ProjectScreenshot } from "@/types/project";
+import PhotoStrip from "./PhotoStrip";
 import styles from "./ProjectPhotoZoom.module.scss";
 
 const HIDDEN = { opacity: 0 };
 const SHOWN = { opacity: 1 };
+
+const PULL_CONSTRAINTS = { top: 0 };
 
 interface ProjectPhotoZoomProps {
 	projectName: string;
@@ -29,6 +37,10 @@ interface ProjectPhotoZoomProps {
 
 export default function ProjectPhotoZoom({ projectName, screenshots, activeIndex, isOpen, onSelect, onClose }: ProjectPhotoZoomProps) {
 	const dialogRef = useRef<HTMLDivElement>(null);
+	const isPageZoomed = useIsPageZoomed();
+	const pullControls = useDragControls();
+	const pullY = useMotionValue(0);
+	const backdropOpacity = useTransform(pullY, [0, PROJECT_PHOTO_PULL_FADE_PX], [1, PROJECT_PHOTO_PULL_FADED_OPACITY]);
 	const hasGallery = screenshots.length > 1;
 	const hasPrevious = activeIndex > 0;
 	const hasNext = activeIndex < screenshots.length - 1;
@@ -40,8 +52,24 @@ export default function ProjectPhotoZoom({ projectName, screenshots, activeIndex
 		...(hasNext ? { [KEY_ARROW_RIGHT]: showNext } : {}),
 	});
 
+	function startPull(event: PointerEvent<HTMLDivElement>) {
+		event.stopPropagation();
+
+		if (event.pointerType === "touch" && !isPageZoomed) {
+			pullControls.start(event);
+		}
+	}
+
+	function finishPull(_event: globalThis.PointerEvent | MouseEvent | TouchEvent, { offset, velocity }: PanInfo) {
+		if (offset.y > PROJECT_PHOTO_PULL_CLOSE_PX || velocity.y > PROJECT_PHOTO_PULL_CLOSE_VELOCITY) {
+			onClose();
+		} else {
+			animate(pullY, 0, PROJECT_SCREEN_SLIDE);
+		}
+	}
+
 	return createPortal(
-		<AnimatePresence>
+		<AnimatePresence onExitComplete={() => pullY.set(0)}>
 			{isOpen ? (
 				<motion.div
 					key="zoom"
@@ -54,8 +82,10 @@ export default function ProjectPhotoZoom({ projectName, screenshots, activeIndex
 					animate={SHOWN}
 					exit={HIDDEN}
 					transition={PROJECT_SCREEN_FADE}
+					data-page-zoomed={isPageZoomed}
+					onPointerDown={startPull}
 				>
-					<div className={styles.backdrop} onClick={onClose} />
+					<motion.div className={styles.backdrop} style={{ opacity: backdropOpacity }} onClick={onClose} />
 
 					<button type="button" className={styles.close} aria-label={PROJECT_PHOTO_CLOSE_LABEL} onClick={onClose}>
 						<FiX aria-hidden="true" />
@@ -74,19 +104,25 @@ export default function ProjectPhotoZoom({ projectName, screenshots, activeIndex
 					) : null}
 
 					<div className={styles.stage}>
-						<div className={styles.photo}>
-							{screenshots.map((screenshot, index) => (
-								<Image
-									key={screenshot.src}
-									src={screenshot.src}
-									alt={index === activeIndex ? `${projectName} — ${screenshot.label}` : ""}
-									fill
-									sizes="100vw"
-									className={styles.image}
-									data-active={index === activeIndex}
-								/>
-							))}
-						</div>
+						<motion.div
+							style={{ y: pullY }}
+							drag={isPageZoomed ? false : "y"}
+							dragListener={false}
+							dragControls={pullControls}
+							dragDirectionLock
+							dragMomentum={false}
+							dragConstraints={PULL_CONSTRAINTS}
+							dragElastic={0}
+							onDragEnd={finishPull}
+						>
+							<PhotoStrip
+								projectName={projectName}
+								screenshots={screenshots}
+								activeIndex={activeIndex}
+								isLocked={isPageZoomed}
+								onSelect={onSelect}
+							/>
+						</motion.div>
 
 						{hasGallery ? (
 							<p className={styles.counter} aria-live="polite">

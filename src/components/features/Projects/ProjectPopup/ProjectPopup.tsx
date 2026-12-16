@@ -5,7 +5,6 @@ import {
 	PROJECT_CLOSE_LABEL,
 	PROJECT_LINK_LABELS,
 	PROJECT_PHOTO_EXPAND_LABEL,
-	PROJECT_PHOTO_ZOOM_QUERY,
 	PROJECT_POPUP_MAX_WIDTH_PX,
 	PROJECT_READ_MORE_LABEL,
 	PROJECT_SHOW_LESS_LABEL,
@@ -14,7 +13,6 @@ import {
 import { TEXT_CLAMP_TOLERANCE_PX } from "@/constants/testimonials";
 import { useCollapseTransition } from "@/hooks/useCollapseTransition";
 import { useIsTextClamped } from "@/hooks/useIsTextClamped";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { Project, ProjectLinks } from "@/types/project";
 import ProjectPhotoZoom from "../ProjectPhotoZoom";
 import styles from "./ProjectPopup.module.scss";
@@ -40,8 +38,7 @@ export default function ProjectPopup({ project, titleId, isCompact = false, alwa
 	const isOpen = isExpanded || isCollapsing;
 	const { ref: descriptionRef, isClamped, fullHeight } = useIsTextClamped<HTMLParagraphElement>(!isOpen);
 	const expandRef = useRef<HTMLButtonElement>(null);
-	const isZoomAvailable = useMediaQuery(PROJECT_PHOTO_ZOOM_QUERY);
-	const canZoom = isZoomAvailable && project.screenshots.length > 0;
+	const hasPhotos = project.screenshots.length > 0;
 	const hasGallery = project.screenshots.length > 1;
 	const descriptionClassName = [styles.description, isClamped ? styles.descriptionClamped : null, isOpen ? styles.descriptionExpanded : null]
 		.filter(Boolean)
@@ -80,7 +77,7 @@ export default function ProjectPopup({ project, titleId, isCompact = false, alwa
 						</span>
 					) : null}
 
-					{canZoom ? (
+					{hasPhotos ? (
 						<button
 							ref={expandRef}
 							type="button"
@@ -182,7 +179,7 @@ export default function ProjectPopup({ project, titleId, isCompact = false, alwa
 				projectName={project.name}
 				screenshots={project.screenshots}
 				activeIndex={screenshotIndex}
-				isOpen={isZoomOpen && canZoom}
+				isOpen={isZoomOpen}
 				onSelect={setScreenshotIndex}
 				onClose={closeZoom}
 			/>

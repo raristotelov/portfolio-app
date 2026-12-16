@@ -21,6 +21,7 @@ import {
 	PROJECT_SWIPE_VELOCITY_THRESHOLD,
 	PROJECT_ZOOM_TRANSITION,
 } from "@/constants/projects";
+import { useIsPageZoomed } from "@/hooks/useIsPageZoomed";
 import { useModalDialog } from "@/hooks/useModalDialog";
 import { fitPopup, type PopupFit, type PopupWidthLimits } from "@/lib/popupFit";
 import type { Project, ProjectSlotRect, ProjectSwitchDirection } from "@/types/project";
@@ -139,19 +140,20 @@ interface LightboxSlideProps {
 	custom: SlideCustom;
 	hasPrevious: boolean;
 	hasNext: boolean;
+	isPageZoomed: boolean;
 	onClose: () => void;
 	onPrevious: () => void;
 	onNext: () => void;
 }
 
-function LightboxSlide({ project, custom, hasPrevious, hasNext, onClose, onPrevious, onNext }: LightboxSlideProps) {
+function LightboxSlide({ project, custom, hasPrevious, hasNext, isPageZoomed, onClose, onPrevious, onNext }: LightboxSlideProps) {
 	const isPresent = useIsPresent();
 	const dragControls = useDragControls();
 	const { geometry } = custom;
 	const slot = geometry.slotRects[project.name];
 	const isShrinkingToCard = !geometry.isFullScreen && !isPresent && slot !== undefined;
 	const cardScale = slot ? geometry.popupWidth / slot.width : 1;
-	const canSwipe = geometry.isFullScreen && isPresent && (hasPrevious || hasNext);
+	const canSwipe = geometry.isFullScreen && isPresent && !isPageZoomed && (hasPrevious || hasNext);
 
 	function startSwipe(event: PointerEvent<HTMLDivElement>) {
 		if (canSwipe && !startsInHorizontalScroller(event.target, event.currentTarget)) {
@@ -174,6 +176,7 @@ function LightboxSlide({ project, custom, hasPrevious, hasNext, onClose, onPrevi
 		<motion.div
 			className={styles.slide}
 			data-shrinking={isShrinkingToCard}
+			data-swipeable={canSwipe}
 			custom={custom}
 			variants={geometry.isFullScreen ? SCREEN_VARIANTS : zoomVariants(project.name)}
 			initial="enter"
@@ -264,6 +267,7 @@ export default function ProjectLightbox({
 	onSwitchComplete,
 }: ProjectLightboxProps) {
 	const dialogRef = useRef<HTMLDivElement>(null);
+	const isPageZoomed = useIsPageZoomed();
 	const isOpen = project !== null && geometry !== null;
 	const hasNeighbours = projectCount > 1;
 	const hasPrevious = projectNumber > 1;
@@ -282,6 +286,7 @@ export default function ProjectLightbox({
 					className={styles.overlay}
 					data-compact={geometry.isCompact}
 					data-has-controls={hasNeighbours}
+					data-page-zoomed={isPageZoomed}
 					role="dialog"
 					aria-modal="true"
 					aria-labelledby={PROJECT_DIALOG_TITLE_ID}
@@ -299,6 +304,7 @@ export default function ProjectLightbox({
 								custom={{ geometry, direction: switchDirection }}
 								hasPrevious={hasPrevious}
 								hasNext={hasNext}
+								isPageZoomed={isPageZoomed}
 								onClose={onClose}
 								onPrevious={onPrevious}
 								onNext={onNext}

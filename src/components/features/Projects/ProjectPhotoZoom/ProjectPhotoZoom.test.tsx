@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
 	KEY_ARROW_LEFT,
@@ -7,7 +7,10 @@ import {
 	PROJECT_PHOTO_CLOSE_LABEL,
 	PROJECT_PHOTO_NEXT_LABEL,
 	PROJECT_PHOTO_PREVIOUS_LABEL,
+	PROJECT_PHOTO_PULL_CLOSE_PX,
+	PROJECT_PHOTO_SETTLE_MS,
 } from "@/constants/projects";
+import { installElementScroll, installPointerEventShim, installVisualViewport, pullDown } from "../projectsTestUtils";
 import ProjectPhotoZoom from "./ProjectPhotoZoom";
 
 const GALLERY = [
@@ -17,7 +20,13 @@ const GALLERY = [
 ];
 const LAST_INDEX = GALLERY.length - 1;
 
+const STRIP_WIDTH_PX = 400;
+const SLOW_PULL_MS = 1000;
+const PULL_SETTLE_MS = 100;
+
 describe("ProjectPhotoZoom", () => {
+	let photoScroll: ReturnType<typeof installElementScroll>;
+
 	interface SetupOptions {
 		activeIndex?: number;
 		isOpen?: boolean;
@@ -41,6 +50,121 @@ describe("ProjectPhotoZoom", () => {
 
 		return { onSelect, onClose };
 	}
+
+	beforeEach(() => {
+		photoScroll = installElementScroll();
+		jest.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(STRIP_WIDTH_PX);
+	});
+
+	afterEach(() => {
+		photoScroll.restore();
+		jest.restoreAllMocks();
+		jest.useRealTimers();
+	});
+
+	function getStrip() {
+		const strip = screen.getByRole("dialog").querySelector("[data-locked]");
+
+		if (!(strip instanceof HTMLElement)) {
+			throw new Error("Photo strip not rendered");
+		}
+
+		return strip;
+	}
+
+	function scrollStripTo(scrollLeft: number) {
+		const strip = getStrip();
+
+		strip.scrollLeft = scrollLeft;
+		fireEvent.scroll(strip);
+	}
+
+	it("opens straight on the active photo", () => {
+		setup({ activeIndex: 2 });
+
+		expect(photoScroll.scrollTo).toHaveBeenCalledWith({ left: 2 * STRIP_WIDTH_PX, behavior: "instant" });
+	});
+
+	it("selects the photo a swipe settles on, once it stops moving", () => {
+		jest.useFakeTimers();
+		const { onSelect } = setup();
+
+		scrollStripTo(STRIP_WIDTH_PX * 0.6);
+		act(() => jest.advanceTimersByTime(PROJECT_PHOTO_SETTLE_MS - 1));
+		scrollStripTo(STRIP_WIDTH_PX);
+
+		expect(onSelect).not.toHaveBeenCalled();
+
+		act(() => jest.advanceTimersByTime(PROJECT_PHOTO_SETTLE_MS));
+
+		expect(onSelect.mock.calls).toEqual([[1]]);
+	});
+
+	it("keeps the photo when a swipe springs back", () => {
+		jest.useFakeTimers();
+		const { onSelect } = setup();
+
+		scrollStripTo(STRIP_WIDTH_PX * 0.2);
+		scrollStripTo(0);
+		act(() => jest.advanceTimersByTime(PROJECT_PHOTO_SETTLE_MS));
+
+		expect(onSelect).not.toHaveBeenCalled();
+	});
+
+	it("stops swiping between photos while the page is pinch-zoomed", () => {
+		const viewport = installVisualViewport();
+		setup();
+
+		expect(getStrip()).toHaveAttribute("data-locked", "false");
+
+		viewport.setScale(2);
+
+		expect(getStrip()).toHaveAttribute("data-locked", "true");
+
+		viewport.restore();
+	});
+
+	describe("pulling the photo down", () => {
+		let restorePointerEvent: () => void;
+
+		beforeEach(() => {
+			restorePointerEvent = installPointerEventShim();
+		});
+
+		afterEach(() => {
+			restorePointerEvent();
+		});
+
+		it("closes after a pull beyond the threshold", async () => {
+			const { onClose } = setup();
+
+			await pullDown(getStrip(), PROJECT_PHOTO_PULL_CLOSE_PX + 1, SLOW_PULL_MS);
+
+			await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+		});
+
+		it("stays open after a short slow pull", async () => {
+			const { onClose } = setup();
+
+			await pullDown(getStrip(), PROJECT_PHOTO_PULL_CLOSE_PX / 2, SLOW_PULL_MS);
+			await act(() => new Promise((resolve) => setTimeout(resolve, PULL_SETTLE_MS)));
+
+			expect(onClose).not.toHaveBeenCalled();
+		});
+
+		it("does not close by pulling while the page is pinch-zoomed", async () => {
+			const viewport = installVisualViewport();
+			const { onClose } = setup();
+
+			viewport.setScale(2);
+			await pullDown(getStrip(), PROJECT_PHOTO_PULL_CLOSE_PX * 2, SLOW_PULL_MS);
+			await act(() => new Promise((resolve) => setTimeout(resolve, PULL_SETTLE_MS)));
+
+			expect(onClose).not.toHaveBeenCalled();
+
+			viewport.restore();
+		});
+	});
 
 	it("renders nothing while closed", () => {
 		setup({ isOpen: false });

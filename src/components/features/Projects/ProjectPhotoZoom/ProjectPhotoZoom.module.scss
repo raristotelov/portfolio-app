@@ -6,6 +6,23 @@ $edge-gap: 24px;
 $counter-gap: 24px;
 $counter-line-height: 20px;
 $block-space: 2 * ($counter-gap + $counter-line-height + $edge-gap);
+$bar-inset: 12px;
+$bar-height: $nav-size + 2 * $bar-inset;
+$counter-half-width: 40px;
+$upright-max-width: 1023px;
+$sideways-phone-max-height: 500px;
+
+@mixin upright {
+	@media (orientation: portrait) and (max-width: $upright-max-width) {
+		@content;
+	}
+}
+
+@mixin sideways-phone {
+	@media (orientation: landscape) and (max-height: $sideways-phone-max-height) {
+		@content;
+	}
+}
 
 .zoom {
 	position: fixed;
@@ -16,6 +33,21 @@ $block-space: 2 * ($counter-gap + $counter-line-height + $edge-gap);
 	align-items: center;
 	gap: $edge-gap;
 	padding-inline: $edge-gap;
+
+	&[data-page-zoomed="false"],
+	&[data-page-zoomed="false"] .strip {
+		touch-action: pan-x pinch-zoom;
+	}
+
+	@include upright {
+		grid-template-columns: minmax(0, 1fr);
+		padding-inline: 0;
+	}
+
+	@include sideways-phone {
+		gap: $bar-inset;
+		padding-inline: $bar-inset;
+	}
 }
 
 .backdrop {
@@ -30,27 +62,61 @@ $block-space: 2 * ($counter-gap + $counter-line-height + $edge-gap);
 	justify-self: center;
 	width: min(100%, calc((100vh - #{$block-space}) * 16 / 9));
 	width: min(100%, calc((100dvh - #{$block-space}) * 16 / 9));
+
+	@include upright {
+		grid-area: 1 / 1;
+		width: min(100%, calc((100vh - #{2 * $bar-height}) * 16 / 9));
+		width: min(100%, calc((100dvh - #{2 * $bar-height}) * 16 / 9));
+	}
+
+	@include sideways-phone {
+		width: min(100%, calc(100vh * 16 / 9));
+		width: min(100%, calc(100dvh * 16 / 9));
+	}
+}
+
+.strip {
+	display: flex;
+	aspect-ratio: 16 / 9;
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	border-radius: 16px;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	@include motion-allowed {
+		scroll-behavior: smooth;
+	}
+
+	&[data-locked="true"] {
+		overflow-x: hidden;
+		overscroll-behavior-x: auto;
+	}
+
+	@include upright {
+		border-radius: 0;
+	}
+
+	@include sideways-phone {
+		border-radius: 0;
+	}
 }
 
 .photo {
 	position: relative;
-	aspect-ratio: 16 / 9;
-	overflow: hidden;
-	border-radius: 16px;
+	flex: 0 0 100%;
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
 	background: var(--surface-muted);
 }
 
 .image {
 	object-fit: contain;
-	opacity: 0;
-
-	@include motion-allowed {
-		transition: opacity 0.3s ease;
-	}
-
-	&[data-active="true"] {
-		opacity: 1;
-	}
 }
 
 .counter {
@@ -64,20 +130,49 @@ $block-space: 2 * ($counter-gap + $counter-line-height + $edge-gap);
 	font-weight: 600;
 	line-height: $counter-line-height;
 	color: var(--static-white);
+
+	@include upright {
+		position: fixed;
+		top: auto;
+		bottom: calc(($bar-height - $counter-line-height) / 2);
+	}
+
+	@include sideways-phone {
+		position: fixed;
+		top: auto;
+		bottom: $bar-inset;
+		left: auto;
+		right: $bar-inset;
+		width: $nav-size;
+	}
 }
 
 .nav {
 	position: relative;
 
 	@include round-button($nav-size, 22px);
+
+	@include upright {
+		position: absolute;
+		bottom: $bar-inset;
+	}
 }
 
 .navPrevious {
 	grid-area: 1 / 1;
+
+	@include upright {
+		right: calc(50% + #{$counter-half-width});
+	}
 }
 
 .navNext {
 	grid-area: 1 / 3;
+
+	@include upright {
+		grid-area: 1 / 1;
+		left: calc(50% + #{$counter-half-width});
+	}
 }
 
 .close {
@@ -86,4 +181,14 @@ $block-space: 2 * ($counter-gap + $counter-line-height + $edge-gap);
 	right: $edge-gap;
 
 	@include round-button($close-size, 18px);
+
+	@include upright {
+		top: $bar-inset;
+		right: $bar-inset;
+	}
+
+	@include sideways-phone {
+		top: $bar-inset;
+		right: calc($bar-inset + ($nav-size - $close-size) / 2);
+	}
 }
