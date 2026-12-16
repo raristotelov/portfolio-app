@@ -1,87 +1,111 @@
+@use "sass:list";
 @use "../../../../styles/mixins" as *;
+
+$media-aspect-ratio: list.slash(16, 9);
+$media-hover-zoom: 1.04;
+$description-lines: 3;
 
 .card {
 	position: relative;
-	background: var(--surface);
-	border-radius: 12px;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
 	overflow: hidden;
+	border-radius: 16px;
+	background: var(--surface);
+	border: 1px solid var(--border-subtle);
 
-	&:hover .image {
-		@include motion-allowed {
-			transform: scale(1.05);
-		}
-	}
-
-	&:hover .overlay {
-		opacity: 1;
-	}
+	@include card-hover-lift(var(--shadow-card-interactive));
 }
 
-.thumbnail {
+.select {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	cursor: pointer;
+}
+
+.media {
 	position: relative;
-	aspect-ratio: 3 / 2;
+	flex: none;
+	aspect-ratio: $media-aspect-ratio;
 	overflow: hidden;
+	background: var(--surface-muted);
 }
 
 .image {
 	object-fit: cover;
-	transition: transform 0.5s;
-}
 
-.overlay {
-	position: absolute;
-	inset: 0;
-	background: color-mix(in srgb, var(--background) 80%, transparent);
-	opacity: 0;
-	transition: opacity 0.3s;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 16px;
-}
-
-.overlayLink {
-	width: 40px;
-	height: 40px;
-	border-radius: 9999px;
-	background: var(--accent);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	color: var(--background);
-	transition: background-color 0.2s;
-
-	&:hover {
-		background: var(--accent-hover);
+	@include motion-allowed {
+		transition: transform 0.4s ease;
 	}
 }
 
-.info {
-	padding: 20px;
-}
-
-.tags {
+.body {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	margin-bottom: 8px;
+	flex-direction: column;
+	gap: 12px;
+	padding: 24px;
 }
 
-.tag {
-	background: color-mix(in srgb, var(--accent) 10%, transparent);
-	color: var(--accent);
-	font-family: var(--font-mono);
-	font-size: 12px;
-	padding: 2px 8px;
-	border-radius: 9999px;
-}
-
-.title {
+.name {
+	font-family: var(--font-sans);
+	font-size: 20px;
+	font-weight: 800;
+	line-height: 28px;
+	letter-spacing: -0.02em;
 	color: var(--text-primary);
-	margin-bottom: 4px;
+
+	@include motion-allowed {
+		transition: color 0.25s ease;
+	}
 }
 
 .description {
-	color: var(--text-secondary);
+	font-family: var(--font-sans);
 	font-size: 14px;
+	font-weight: 400;
+	line-height: 22px;
+	color: var(--text-strong);
+	display: -webkit-box;
+	-webkit-line-clamp: $description-lines;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.stack {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	list-style: none;
+}
+
+.chip {
+	font-family: var(--font-mono);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 16px;
+	color: var(--accent);
+	background: var(--accent-lighter);
+	padding: 6px 8px;
+	border-radius: 6px;
+}
+
+@media (hover: hover) {
+	.card:hover {
+		.name {
+			color: var(--accent);
+		}
+
+		@include motion-allowed {
+			.image {
+				transform: scale($media-hover-zoom);
+			}
+		}
+	}
 }

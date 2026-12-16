@@ -1,0 +1,361 @@
+@use "../../../../styles/mixins" as *;
+
+$description-lines: 3;
+$description-line-height: 26px;
+$thumb-width: 120px;
+$thumb-height: 68px;
+$thumbs-padding-block: 12px;
+$thumb-inactive-opacity: 0.55;
+$icon-size: 18px;
+$close-size: 36px;
+$close-inset: 12px;
+$media-badge-inset: 16px;
+$media-badge-height: 32px;
+$compact: '.popup[data-compact="true"]';
+$compact-description-lines: 2;
+$compact-description-line-height: 22px;
+$compact-thumb-width: 96px;
+$compact-thumb-height: 54px;
+$compact-thumbs-padding-block: 8px;
+$compact-padding: 24px;
+$compact-gap: 12px;
+$full-screen-padding: 32px;
+$full-screen-thumb-width: 98px;
+$full-screen-thumb-height: 55px;
+
+.popup {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border-radius: 28px;
+	background: var(--surface);
+	border: 1px solid var(--border-subtle);
+
+	@include mobile {
+		height: 100vh;
+		height: 100dvh;
+		border: 0;
+		border-radius: 0;
+	}
+}
+
+.scroller {
+	display: flex;
+	flex-direction: column;
+
+	@include mobile {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		touch-action: pan-y;
+		padding-bottom: var(--lightbox-controls-height, 0px);
+	}
+}
+
+.media {
+	position: relative;
+	flex: none;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background: var(--surface-muted);
+}
+
+.image {
+	object-fit: contain;
+	opacity: 0;
+
+	@include motion-allowed {
+		transition: opacity 0.3s ease;
+	}
+
+	&[data-active="true"] {
+		opacity: 1;
+	}
+}
+
+.imageCounter {
+	position: absolute;
+	left: $media-badge-inset;
+	bottom: $media-badge-inset;
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: var(--backdrop);
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	color: var(--static-white);
+}
+
+.expand {
+	position: absolute;
+	inset: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -4px;
+	}
+
+	@media (hover: hover) {
+		&:hover .expandIcon {
+			background: var(--accent-fill);
+		}
+	}
+}
+
+.expandIcon {
+	position: absolute;
+	right: $media-badge-inset;
+	bottom: $media-badge-inset;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: $media-badge-height;
+	height: $media-badge-height;
+	border-radius: 50%;
+	background: var(--backdrop);
+	font-size: 16px;
+	color: var(--static-white);
+
+	@include motion-allowed {
+		transition: background 0.2s ease;
+	}
+}
+
+.thumbs {
+	flex: none;
+	display: flex;
+	gap: 10px;
+	padding: $thumbs-padding-block 40px;
+	overflow-x: auto;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	#{$compact} & {
+		padding: $compact-thumbs-padding-block $compact-padding;
+	}
+
+	@include mobile {
+		padding: $thumbs-padding-block 0 $thumbs-padding-block $full-screen-padding;
+	}
+}
+
+.thumb {
+	position: relative;
+	flex: none;
+	width: $thumb-width;
+	height: $thumb-height;
+	padding: 0;
+	border-radius: 6px;
+	border: 2px solid transparent;
+	overflow: hidden;
+	background: var(--surface-muted);
+	cursor: pointer;
+	opacity: $thumb-inactive-opacity;
+
+	@include motion-allowed {
+		transition:
+			opacity 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			opacity: 0.9;
+		}
+	}
+
+	&[data-active="true"] {
+		opacity: 1;
+		border-color: var(--accent);
+	}
+
+	#{$compact} & {
+		width: $compact-thumb-width;
+		height: $compact-thumb-height;
+	}
+
+	@include mobile {
+		width: $full-screen-thumb-width;
+		height: $full-screen-thumb-height;
+	}
+}
+
+.thumbImage {
+	object-fit: contain;
+}
+
+.body {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	padding: 40px;
+
+	#{$compact} & {
+		gap: $compact-gap;
+		padding: $compact-padding;
+	}
+
+	@include mobile {
+		padding: $full-screen-padding;
+	}
+}
+
+.name {
+	font-family: var(--font-sans);
+	font-size: 28px;
+	font-weight: 800;
+	line-height: 34px;
+	letter-spacing: -0.02em;
+	color: var(--text-primary);
+
+	#{$compact} & {
+		font-size: 22px;
+		line-height: 28px;
+	}
+}
+
+.descriptionWrap {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.description {
+	font-family: var(--font-sans);
+	font-size: 16px;
+	font-weight: 400;
+	line-height: $description-line-height;
+	color: var(--text-strong);
+	display: -webkit-box;
+	-webkit-line-clamp: $description-lines;
+	line-clamp: $description-lines;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+
+	@include motion-allowed {
+		transition: height 0.3s ease;
+	}
+
+	#{$compact} & {
+		font-size: 14px;
+		line-height: $compact-description-line-height;
+		-webkit-line-clamp: $compact-description-lines;
+		line-clamp: $compact-description-lines;
+	}
+}
+
+.descriptionClamped {
+	height: $description-lines * $description-line-height;
+
+	#{$compact} & {
+		height: $compact-description-lines * $compact-description-line-height;
+	}
+}
+
+.descriptionExpanded {
+	&,
+	#{$compact} & {
+		display: block;
+		-webkit-line-clamp: unset;
+		line-clamp: unset;
+	}
+}
+
+.readMore {
+	align-self: flex-start;
+	font-family: var(--font-sans);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	color: var(--accent);
+	text-align: left;
+
+	@media (hover: hover) {
+		&:hover {
+			opacity: 0.7;
+		}
+	}
+}
+
+.stack {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	list-style: none;
+}
+
+.chip {
+	font-family: var(--font-mono);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var(--accent);
+	background: var(--accent-lighter);
+	padding: 6px 10px;
+	border-radius: 6px;
+}
+
+.links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+	padding-top: 20px;
+	border-top: 1px solid var(--border-subtle);
+
+	#{$compact} & {
+		padding-top: $compact-gap;
+	}
+
+	@include mobile {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 16px;
+	}
+}
+
+.link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-family: var(--font-sans);
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1;
+	color: var(--accent);
+	text-decoration: none;
+
+	@media (hover: hover) {
+		&:hover {
+			opacity: 0.7;
+		}
+	}
+
+	#{$compact} & {
+		font-size: 14px;
+	}
+}
+
+.icon {
+	flex: none;
+	width: $icon-size;
+	height: $icon-size;
+}
+
+.close {
+	position: absolute;
+	top: $close-inset;
+	right: $close-inset;
+	z-index: 2;
+
+	@include round-button($close-size, 18px);
+}

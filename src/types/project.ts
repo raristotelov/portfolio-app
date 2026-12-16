@@ -1,8 +1,27 @@
+export interface ProjectScreenshot {
+	src: string;
+	label: string;
+}
+
+export interface ProjectLinks {
+	live?: string;
+	code?: string;
+	figma?: string;
+}
+
+export type ProjectSwitchDirection = -1 | 0 | 1;
+
+export interface ProjectSlotRect {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
 export interface Project {
-	title: string;
+	name: string;
 	description: string;
-	tags: string[];
-	image: string;
-	liveUrl?: string;
-	repoUrl?: string;
+	stack: string[];
+	screenshots: ProjectScreenshot[];
+	links: ProjectLinks;
 }

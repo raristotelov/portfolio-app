@@ -15,7 +15,7 @@ $logo-hover-scale: 1.03;
 	padding: 28px 32px;
 	cursor: default;
 
-	@include card-hover-lift(30%);
+	@include card-hover-lift;
 
 	@include motion-allowed {
 		&:hover .logo {

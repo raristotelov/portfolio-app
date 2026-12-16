@@ -9,14 +9,20 @@ export function useIsTextClamped<T extends HTMLElement>(isClampActive: boolean) 
 	useEffect(() => {
 		const element = ref.current;
 
-		if (!element || !isClampActive || typeof ResizeObserver === "undefined") {
+		if (!element || typeof ResizeObserver === "undefined") {
 			return;
 		}
 
-		const measure = () => {
+		const measureClamped = () => {
 			setIsClamped(element.scrollHeight > element.clientHeight + TEXT_CLAMP_TOLERANCE_PX);
 			setFullHeight(element.scrollHeight);
 		};
+		const growToContent = () => {
+			if (element.scrollHeight > element.clientHeight) {
+				setFullHeight(element.scrollHeight);
+			}
+		};
+		const measure = isClampActive ? measureClamped : growToContent;
 		const observer = new ResizeObserver(measure);
 
 		observer.observe(element);
