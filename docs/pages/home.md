@@ -18,7 +18,7 @@ Single-page portfolio; navigation scrolls between section anchors.
 - **Testimonials strip:** scrolls sideways endlessly; pauses on hover, while a card has keyboard focus (the edge fade is also removed then), and while a card is expanded; a tap on the strip toggles pause/play. When the strip resumes (pointer leaves, focus leaves, or a tap resumes it), expanded cards collapse. A tap or click anywhere outside the strip also collapses it (a swipe or page scroll does not). With a mouse, an expanded card also collapses as soon as the pointer leaves that card; only one card is expanded at a time. The strip can also be moved by hand everywhere — swipe on touch, drag with the mouse, horizontal trackpad/wheel scroll; it pauses while being moved and resumes shortly after, looping seamlessly. A drag never counts as a tap or a click. An expanded card grows downward over the content below (incl. the "View all" link) without moving it; expand and collapse animate smoothly; no inner scrolling. Reduced motion: static, swipeable row.
 - **Company logos:** separate SVG files with light and dark versions (TeaCode, DevTeamBG); DC Byte has one.
 - **Theme:** stored choice in `localStorage` (`theme`) → OS preference → light. Set before paint.
-- **Hero:** "View Projects" → `#projects`; "Download CV" → `/cv.pdf`.
+- **Hero:** "View Projects" → `#projects`; "Download CV" → downloads `/Radostin_Aristotelov_CV.pdf`.
 - **Contact cards:** Email (`mailto:`), Location.
 - **Contact form fields:** Name (max 100), Email (max 254), Message (max 5000). All required, trimmed.
 - **Contact form submit:** `POST /api/contact` → Resend email to the owner, reply-to set to the visitor → success alert, form cleared.
@@ -41,5 +41,3 @@ Single-page portfolio; navigation scrolls between section anchors.
 - Env: `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`.
 - Notification email "Reply" button opens Gmail compose with subject "Let's talk about your project".
 - Favicon: `src/app/favicon.ico`, `icon.svg` (follows the OS colour scheme), `apple-icon.png`.
-- `#projects` is a dead anchor until #4.
-- `/cv.pdf` does not exist in `public/` — the "Download CV" link is broken.

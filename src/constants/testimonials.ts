@@ -1,4 +1,4 @@
-export const TESTIMONIALS_LINKEDIN_URL = "https://www.linkedin.com/in/radostin-aristotelov-670417193/details/recommendations/";
+export const TESTIMONIALS_LINKEDIN_URL = "https://linkedin.com/in/raristotelov/details/recommendations/";
 export const TESTIMONIALS_VIEW_ALL_LABEL = "View all recommendations on LinkedIn";
 export const TESTIMONIALS_NEW_TAB_HINT_ID = "testimonials-new-tab-hint";
 export const TESTIMONIALS_NEW_TAB_HINT = "Opens in a new tab";

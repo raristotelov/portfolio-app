@@ -26,7 +26,7 @@ export default function Hero() {
 						</h2>
 
 						<p className={styles.desc}>
-							React, Next.js, and TypeScript developer focused on building business tools and web applications. 5+ years of experience
+							React, Next.js, and TypeScript developer focused on building business tools and web applications. 6+ years of experience
 							delivering full-stack solutions for international clients.
 						</p>
 
@@ -35,7 +35,7 @@ export default function Hero() {
 								View Projects
 							</Button>
 
-							<Button as="a" href="/cv.pdf" variant="outline">
+							<Button as="a" href="/Radostin_Aristotelov_CV.pdf" download variant="outline">
 								Download CV
 							</Button>
 						</div>
